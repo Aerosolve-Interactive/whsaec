@@ -69,6 +69,7 @@ export default function ContactPage() {
             <Link href="/projects" className="hover:text-gray-600 transition-colors">Projects</Link>
             <Link href="/curriculum" className="hover:text-gray-600 transition-colors">Curriculum</Link>
             <Link href="/contact" className="hover:text-gray-600 transition-colors">Contact</Link>
+            <Link href="/donate" className="hover:text-gray-600 transition-colors">Donate</Link>
             <Link href="/login" className="hover:text-gray-600 transition-colors">Portal</Link>
           </div>
         </div>

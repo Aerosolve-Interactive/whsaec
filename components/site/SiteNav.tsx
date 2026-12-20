@@ -68,11 +68,23 @@ export default function SiteNav() {
           ))}
         </div>
 
+        <div className="flex shrink-0 items-center gap-2">
+        <Link
+          href="/donate"
+          aria-current={pathname === '/donate' ? 'page' : undefined}
+          className="donate-btn group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full px-3.5 py-2 text-sm font-medium text-white shadow-md shadow-indigo-500/20 transition-all duration-300 hover:shadow-lg hover:shadow-indigo-500/30"
+        >
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+            <path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.2.4.8.4 1 0 .7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z" />
+          </svg>
+          Donate
+        </Link>
         <Link
           href="/login"
           className="group inline-flex shrink-0 items-center gap-1.5 text-sm bg-slate-900 text-white pl-4 pr-3.5 py-2 rounded-full font-medium hover:bg-slate-700 transition-colors"
         >
-          Member Portal
+          <span className="hidden sm:inline">Member Portal</span>
+          <span className="sm:hidden">Portal</span>
           <svg
             viewBox="0 0 12 12"
             className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5"
@@ -88,6 +100,7 @@ export default function SiteNav() {
             />
           </svg>
         </Link>
+        </div>
       </nav>
     </header>
   )

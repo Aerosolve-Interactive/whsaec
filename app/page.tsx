@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import SiteNav from '@/components/site/SiteNav'
 import Reveal from '@/components/site/Reveal'
 import CountUp from '@/components/site/CountUp'
+import DonateButton from '@/components/site/DonateButton'
 
 const projectsList = [
   {
@@ -368,6 +369,39 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ═══ DONATE ═════════════════════════════════════════════ */}
+      <section className="px-6 py-12">
+        <div className="mx-auto max-w-5xl">
+          <Reveal>
+            <div className="relative overflow-hidden rounded-[2rem] bg-slate-900 px-8 py-14 text-white md:px-14">
+              <div className="aurora opacity-80" aria-hidden="true">
+                <div className="aurora-blob aurora-blob--a" />
+                <div className="aurora-blob aurora-blob--b" />
+              </div>
+              <div className="relative z-10 flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+                <div className="max-w-xl">
+                  <p className="text-xs uppercase tracking-[0.18em] text-indigo-200/80">Support the mission</p>
+                  <h2 className="mt-3 text-[clamp(1.6rem,3.5vw,2.25rem)] font-semibold leading-tight tracking-[-0.03em]">
+                    Fund STEM kits for kids who love engineering.
+                  </h2>
+                  <p className="mt-3 leading-relaxed text-slate-300">
+                    Every gift buys build materials for gliders and kits that go straight to children
+                    in our community.
+                  </p>
+                  <Link
+                    href="/donate"
+                    className="mt-4 inline-block text-sm text-slate-300 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
+                  >
+                    See where your gift goes
+                  </Link>
+                </div>
+                <DonateButton className="shrink-0" />
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* ═══ CTA ════════════════════════════════════════════════ */}
       <section className="px-6 py-24">
         <Reveal>
@@ -416,6 +450,7 @@ export default async function Home() {
               <Link href="/projects" className="transition-colors hover:text-slate-700">Projects</Link>
               <Link href="/curriculum" className="transition-colors hover:text-slate-700">Curriculum</Link>
               <Link href="/contact" className="transition-colors hover:text-slate-700">Contact</Link>
+              <Link href="/donate" className="transition-colors hover:text-slate-700">Donate</Link>
               <Link href="/login" className="transition-colors hover:text-slate-700">Portal</Link>
             </div>
           </div>

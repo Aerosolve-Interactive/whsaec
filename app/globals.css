@@ -329,3 +329,30 @@
     transform: none;
   }
 }
+/* ── Donate button: brand ink gradient + hover sheen ────────── */
+.donate-btn {
+  background: linear-gradient(100deg, #3b82f6 0%, #6366f1 55%, #0ea5e9 100%);
+  background-size: 160% 100%;
+  background-position: 0% 50%;
+  transition-property: transform, box-shadow, background-position;
+}
+.donate-btn:hover {
+  background-position: 100% 50%;
+}
+.donate-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.donate-btn:hover::after {
+  transform: translateX(120%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .donate-btn::after {
+    display: none;
+  }
+}
