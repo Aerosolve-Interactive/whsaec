@@ -80,12 +80,12 @@ export default function RocketryPage() {
                   key={t.unit}
                   className="relative border-t-[3px] border-ink py-8 last:border-b-[3px] md:py-12 md:nth-last-2:border-b-[3px] md:odd:border-r-[3px] md:odd:pr-10 md:even:pl-10"
                 >
-                  <dt className="font-display font-extrabold uppercase leading-[0.8] [font-stretch:75%] [word-spacing:0.09em]">
+                  <dt className="relative font-display font-extrabold uppercase leading-[0.8] [font-stretch:75%] [word-spacing:0.09em]">
                     <span className="whitespace-nowrap text-[clamp(5.5rem,12.5vw,12rem)] tracking-[-0.03em]"><CountUp text={t.figure} ms={1800} /></span>{' '}
                     <span className="block pt-3 text-[clamp(1.875rem,3.2vw,2.875rem)] leading-none">{t.unit}</span>
+                    {t.unit === 'feet' && <AltitudeGauge className="absolute inset-y-1 right-0" />}
                   </dt>
                   <dd className="mt-5 max-w-md text-lg leading-normal">{t.body}</dd>
-                  {t.unit === 'feet' && <dd><AltitudeGauge className="absolute bottom-40 right-0 top-10 md:inset-y-12 md:right-10" /></dd>}
                 </div>
               ))}
             </dl>
