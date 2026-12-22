@@ -276,7 +276,7 @@ export default function AdminHoursClient() {
   })
 
   return (
-    <div className="space-y-8 md:space-y-10">
+    <div className="space-y-10">
       {dialog}
       <PageHead
         title="Hours"
@@ -375,7 +375,7 @@ export default function AdminHoursClient() {
             {grantError && <Notice kind="error">{grantError}</Notice>}
             {grantSuccess && <Notice kind="success">{grantSuccess}</Notice>}
 
-            <button type="submit" disabled={granting} className="btn btn-orange max-sm:w-full">
+            <button type="submit" disabled={granting} className="btn btn-sky max-sm:w-full">
               {granting ? 'Granting...' : 'Grant hours'}
             </button>
           </form>
@@ -383,23 +383,23 @@ export default function AdminHoursClient() {
       )}
 
       {activeSessions.length > 0 && (
-        <section className="on-ink rounded-2xl bg-ink p-5 text-paper md:p-8">
-          <h2 className="display-sm">Currently clocked in</h2>
-          <ul className="mt-4">
+        <section className="border-y border-line py-6">
+          <h2 className="title-md">Currently clocked in</h2>
+          <ul className="mt-3">
             {activeSessions.map((session) => (
-              <li key={session.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-paper/20 py-4 last:pb-0">
+              <li key={session.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-4 last:pb-0">
                 <div className="flex min-w-0 items-start gap-3">
                   <span className="pt-0.5"><LiveDot /></span>
                   <div>
                     <p className="font-semibold leading-snug">{session.member_profile?.full_name ?? 'Unknown'}</p>
-                    <p className="text-[0.9375rem] text-fog">
+                    <p className="text-[0.9375rem] text-ink-soft">
                       {session.session_type ? SESSION_LABELS[session.session_type] : session.projects?.title ?? 'Session'}
                       , since {formatClockTime(session.clock_in_time)}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-5 max-sm:w-full max-sm:justify-between">
-                  <span className="font-mono text-xl tracking-[-0.04em]">{formatElapsed(session.clock_in_time, now)}</span>
+                  <span className="tabular-nums text-xl tracking-[-0.04em]">{formatElapsed(session.clock_in_time, now)}</span>
                   <button
                     type="button"
                     onClick={() => forceClockOut(session)}
@@ -423,8 +423,8 @@ export default function AdminHoursClient() {
               type="button"
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
-              className={`min-h-11 rounded-[0.625rem] border-[1.5px] px-4 font-semibold capitalize transition-colors ${
-                filter === f ? 'border-ink bg-ink text-paper' : 'border-ink/35 hover:border-ink'
+              className={`min-h-11 rounded border px-4 font-semibold capitalize transition-colors ${
+                filter === f ? 'border-ink bg-ink text-bone' : 'border-ink/35 hover:border-ink'
               }`}
             >
               {f}
@@ -454,7 +454,7 @@ export default function AdminHoursClient() {
             <tbody className={table.body}>
               {filtered.map((entry) => (
                 <tr key={entry.id} className={table.row}>
-                  <td className={`${table.td} whitespace-nowrap font-mono text-sm text-ink-soft md:pt-[1.125rem]`}>
+                  <td className={`${table.td} whitespace-nowrap text-[0.9375rem] text-ink-soft`}>
                     {entry.date}
                     {entry.clock_in_time && entry.clock_out_time && (
                       <span className="block font-sans max-md:ml-2 max-md:inline">
@@ -468,10 +468,10 @@ export default function AdminHoursClient() {
                       {entry.description}{entry.notes ? `. ${entry.notes}` : ''}
                     </p>
                     {entry.verified && entry.verified_by && (
-                      <p className="text-sm text-ok">Verified by {memberName(entry.verified_by)}</p>
+                      <p className="text-sm text-ink-soft">Verified by {memberName(entry.verified_by)}</p>
                     )}
                   </td>
-                  <td className={`${table.td} whitespace-nowrap font-mono font-semibold max-md:ml-auto`}>
+                  <td className={`${table.td} whitespace-nowrap tabular-nums font-semibold max-md:ml-auto`}>
                     {formatHours(Number(entry.hours))}<span className="font-normal text-ink-soft"> hrs</span>
                   </td>
                   <td className={table.td}>
@@ -499,7 +499,7 @@ export default function AdminHoursClient() {
                         type="button"
                         onClick={() => deleteHour(entry.id)}
                         aria-label={`Delete entry for ${entry.member_profile?.full_name ?? 'Unknown'} on ${entry.date}`}
-                        className="min-h-11 rounded-[0.625rem] px-3 font-medium text-alert hover:bg-alert-bg"
+                        className="min-h-11 rounded px-3 font-medium text-alert hover:bg-alert-bg"
                       >
                         Delete
                       </button>

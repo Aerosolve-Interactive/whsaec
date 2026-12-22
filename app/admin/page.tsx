@@ -23,7 +23,7 @@ export default async function AdminPage() {
   const pendingHours = hours.filter(h => !h.verified)
 
   return (
-    <div className="space-y-8 md:space-y-10">
+    <div className="space-y-10">
       <PageHead title="Admin overview">Manage members, hours, and projects.</PageHead>
 
       <Readouts
@@ -35,7 +35,7 @@ export default async function AdminPage() {
         ]}
       />
 
-      <div className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1.5fr_1fr]">
         <Panel
           title="Waiting for verification"
           action={<Link href="/admin/hours" className="tlink inline-flex min-h-11 items-center">Review hours</Link>}
@@ -49,9 +49,9 @@ export default async function AdminPage() {
                   <div className="min-w-0">
                     <p className="font-semibold leading-snug">{(entry.profiles as { full_name: string } | null)?.full_name}</p>
                     <p className="text-[0.9375rem] text-ink-soft [overflow-wrap:anywhere]">{entry.description}</p>
-                    <p className="mt-0.5 font-mono text-sm text-ink-soft">{entry.date}</p>
+                    <p className="mt-0.5 tabular-nums text-sm text-ink-soft">{entry.date}</p>
                   </div>
-                  <span className="whitespace-nowrap font-mono font-semibold">
+                  <span className="whitespace-nowrap tabular-nums font-semibold">
                     {entry.hours}<span className="font-normal text-ink-soft"> hrs</span>
                   </span>
                 </li>
@@ -76,8 +76,8 @@ export default async function AdminPage() {
                 </div>
                 <span className={`pill capitalize ${
                   member.role === 'admin' || member.role === 'officer'
-                    ? 'bg-ink text-paper'
-                    : 'bg-paper-lo text-ink-soft'
+                    ? 'bg-ink text-bone'
+                    : 'border-[#8a8478] text-ink-soft'
                 }`}>
                   {member.role}
                 </span>

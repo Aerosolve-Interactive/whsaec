@@ -45,25 +45,25 @@ export default async function PortalProjectsPage() {
     .order('created_at', { ascending: false })
 
   return (
-    <div className="space-y-12 md:space-y-16">
+    <div className="space-y-12">
       <PageHead title="My projects">The teams you are on, and everything the club is building.</PageHead>
 
       {contributions && contributions.length > 0 && (
         <section>
-          <h2 className="display-md">Your contributions</h2>
-          <ul className="mt-6 grid gap-5">
+          <h2 className="title-md">Your contributions</h2>
+          <ul className="mt-4">
             {contributions.map((c) => {
               const project = c.projects as ProjectInfo | null
               return (
-                <li key={c.id} className="sheet p-6 md:p-8">
+                <li key={c.id} className="border-t border-line py-6 last:border-b">
                   <div className="flex items-start justify-between gap-4">
-                    <h3 className="display-sm">{project?.title}</h3>
+                    <h3 className="title-md">{project?.title}</h3>
                     <ProjectPill status={project?.status} />
                   </div>
                   {project?.description && <p className="mt-3 max-w-2xl text-ink-soft">{project.description}</p>}
                   <ProjectFacts project={project} role={c.role} />
                   {c.description && (
-                    <div className="mt-6 rounded-[0.625rem] bg-paper-lo px-5 py-4">
+                    <div className="mt-5">
                       <p className="text-sm text-ink-soft">Your contribution</p>
                       <p className="font-medium">{c.description}</p>
                     </div>
@@ -76,13 +76,13 @@ export default async function PortalProjectsPage() {
       )}
 
       <section>
-        <h2 className="display-md">All club projects</h2>
+        <h2 className="title-md">All club projects</h2>
         {allProjects && allProjects.length > 0 ? (
-          <ul className="mt-6 border-t-[1.5px] border-ink">
+          <ul className="mt-4 border-t border-line">
             {allProjects.map((project) => (
-              <li key={project.id} className="border-b border-line py-7">
+              <li key={project.id} className="border-b border-line py-6">
                 <div className="flex items-start justify-between gap-4">
-                  <h3 className="display-sm">{project.title}</h3>
+                  <h3 className="title-md">{project.title}</h3>
                   <ProjectPill status={project.status} />
                 </div>
                 {project.description && <p className="mt-2 max-w-2xl text-ink-soft">{project.description}</p>}

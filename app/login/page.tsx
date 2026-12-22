@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function LoginPage() {
   return (
-    <AuthShell line="Clock in. Build. Get credit for it.">
+    <AuthShell>
       <LoginForm />
     </AuthShell>
   )

@@ -34,50 +34,38 @@ export default async function DashboardPage() {
 
   const pendingHours = totalHours - verifiedHours
   const firstName = profile?.full_name?.split(' ')[0]
-  const verifiedShare = totalHours > 0 ? (verifiedHours / totalHours) * 100 : 0
 
   return (
-    <div className="space-y-8 md:space-y-10">
-      <div className="on-ink relative overflow-hidden rounded-2xl bg-ink p-6 text-paper md:p-10">
-        <div className="grid-ink absolute inset-0" aria-hidden="true" />
-        <div className="relative">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <h1 className="display-lg">Welcome back{firstName ? `, ${firstName}` : ''}</h1>
-            <Link href="/portal/hours" className="btn btn-orange max-sm:w-full">Log hours</Link>
-          </div>
+    <div className="space-y-10">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="title-lg">Welcome back{firstName ? `, ${firstName}` : ''}</h1>
+          <Link href="/portal/hours" className="btn btn-sm btn-sky max-sm:w-full">Log hours</Link>
+        </div>
 
-          <div className="mt-10 grid gap-10 md:mt-14 lg:grid-cols-[auto_1fr] lg:items-end lg:gap-16">
-            <p>
-              <span className="block font-mono text-[clamp(4.5rem,13vw,8.5rem)] leading-[0.8] tracking-[-0.08em] tabular-nums">
-                {formatHours(totalHours)}
-              </span>
-              <span className="mt-5 block text-fog">Total hours</span>
-            </p>
-            <div>
-              {totalHours > 0 && (
-                <div className="mb-5 flex h-3 gap-1" aria-hidden="true">
-                  <span className="rounded-sm bg-sky" style={{ width: `${verifiedShare}%` }} />
-                  <span className="flex-1 rounded-sm bg-balsa" />
-                </div>
-              )}
-              <dl className="grid grid-cols-3 gap-4">
-                {[
-                  { label: 'Verified hours', value: formatHours(verifiedHours), tone: 'text-sky' },
-                  { label: 'Pending hours', value: formatHours(pendingHours), tone: 'text-balsa' },
-                  { label: 'Projects', value: contributions.length, tone: '' },
-                ].map((stat) => (
-                  <div key={stat.label} className="flex flex-col-reverse justify-end gap-1">
-                    <dt className="text-[0.9375rem] leading-snug text-fog">{stat.label}</dt>
-                    <dd className={`font-mono text-2xl tracking-[-0.05em] tabular-nums md:text-3xl ${stat.tone}`}>{stat.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
+        <div className="mt-8 grid gap-8 border-y border-line py-8 md:grid-cols-[1fr_1.4fr] md:items-end">
+          <p>
+            <span className="block font-display text-[clamp(5rem,12vw,8rem)] font-semibold leading-[0.78] tracking-[-0.06em] tabular-nums">
+              {formatHours(totalHours)}
+            </span>
+            <span className="mt-4 block text-ink-soft">Total hours</span>
+          </p>
+          <dl className="grid grid-cols-3 gap-4">
+            {[
+              { label: 'Verified hours', value: formatHours(verifiedHours) },
+              { label: 'Pending hours', value: formatHours(pendingHours) },
+              { label: 'Projects', value: contributions.length },
+            ].map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse justify-end gap-1">
+                <dt className="leading-snug text-ink-soft">{stat.label}</dt>
+                <dd className="font-display text-[1.75rem] font-semibold leading-none tracking-[-0.03em] tabular-nums">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1.8fr_1fr]">
         <Panel
           title="Recent hours"
           action={
@@ -104,12 +92,12 @@ export default async function DashboardPage() {
               <tbody className={table.body}>
                 {recentHours.map((entry) => (
                   <tr key={entry.id} className={table.row}>
-                    <td className={`${table.td} whitespace-nowrap font-mono text-sm text-ink-soft md:pt-[1.125rem]`}>{entry.date}</td>
+                    <td className={`${table.td} whitespace-nowrap text-[0.9375rem] text-ink-soft`}>{entry.date}</td>
                     <td className={`${table.td} max-md:order-first max-md:basis-full`}>
                       <p className="font-semibold leading-snug">{(entry.projects as JoinedProject)?.title ?? 'General'}</p>
                       {entry.description && <p className="text-[0.9375rem] text-ink-soft [overflow-wrap:anywhere]">{entry.description}</p>}
                     </td>
-                    <td className={`${table.td} whitespace-nowrap font-mono font-semibold max-md:ml-auto`}>
+                    <td className={`${table.td} whitespace-nowrap tabular-nums font-semibold max-md:ml-auto`}>
                       {entry.hours}<span className="font-normal text-ink-soft"> hrs</span>
                     </td>
                     <td className={table.td}><HoursPill verified={entry.verified} /></td>

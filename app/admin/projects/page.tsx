@@ -127,7 +127,7 @@ export default function AdminProjectsPage() {
   }
 
   return (
-    <div className="space-y-8 md:space-y-10">
+    <div className="space-y-10">
       {dialog}
       <PageHead
         title="Projects"
@@ -185,7 +185,7 @@ export default function AdminProjectsPage() {
                 </select>
               </div>
             </div>
-            <button type="submit" disabled={submitting} className="btn btn-orange max-sm:w-full">
+            <button type="submit" disabled={submitting} className="btn btn-sky max-sm:w-full">
               {submitting ? 'Adding...' : 'Add project'}
             </button>
           </form>
@@ -197,16 +197,16 @@ export default function AdminProjectsPage() {
       ) : projects.length === 0 ? (
         <Empty title="No projects yet.">Add the first one to start assigning members.</Empty>
       ) : (
-        <ul className="space-y-4">
+        <ul>
           {projects.map((project) => {
             const projectContributions = contributions.filter(c => c.project_id === project.id)
             const isExpanded = expandedProject === project.id
 
             return (
-              <li key={project.id} className="sheet overflow-hidden">
-                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-5 md:p-7">
+              <li key={project.id} className="border-t border-line last:border-b">
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-5">
                   <div className="min-w-0">
-                    <h2 className="display-sm">{project.title}</h2>
+                    <h2 className="title-md">{project.title}</h2>
                     <p className="mt-1 text-[0.9375rem] text-ink-soft">
                       {project.nonprofit_partner ? `With ${project.nonprofit_partner}. ` : ''}
                       {projectContributions.length} {projectContributions.length === 1 ? 'member' : 'members'} assigned
@@ -225,29 +225,29 @@ export default function AdminProjectsPage() {
                     </button>
                     <button type="button" onClick={() => deleteProject(project.id)}
                       aria-label={`Delete ${project.title}`}
-                      className="min-h-11 rounded-[0.625rem] px-3 font-medium text-alert hover:bg-alert-bg">
+                      className="min-h-11 rounded px-3 font-medium text-alert hover:bg-alert-bg">
                       Delete
                     </button>
                   </div>
                 </div>
 
                 {isExpanded && (
-                  <div className="grid gap-8 border-t border-line bg-paper-lo p-5 md:p-7 lg:grid-cols-2">
+                  <div className="grid gap-8 pb-8 pt-2 lg:grid-cols-2 lg:gap-14">
                     <div>
                       <h3 className="font-semibold">Assigned members</h3>
                       {projectContributions.length === 0 ? (
                         <p className="mt-3 text-ink-soft">No members assigned yet.</p>
                       ) : (
-                        <ul className="mt-3 space-y-2">
+                        <ul className="mt-3">
                           {projectContributions.map((c) => (
-                            <li key={c.id} className="flex items-center justify-between gap-4 rounded-[0.625rem] bg-paper-hi py-2 pl-4 pr-1">
+                            <li key={c.id} className="flex items-center justify-between gap-4 border-t border-line py-2">
                               <div>
                                 <p className="font-semibold leading-snug">{c.profiles?.full_name}</p>
                                 <p className="text-sm text-ink-soft">{c.role}</p>
                               </div>
                               <button type="button" onClick={() => removeContribution(c.id)}
                                 aria-label={`Remove ${c.profiles?.full_name}`}
-                                className="min-h-11 rounded-[0.625rem] px-3 font-medium text-alert hover:bg-alert-bg">
+                                className="min-h-11 rounded px-3 font-medium text-alert hover:bg-alert-bg">
                                 Remove
                               </button>
                             </li>

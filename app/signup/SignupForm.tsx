@@ -51,7 +51,7 @@ export default function SignupForm() {
 
   return (
     <>
-      <h1 className="display-lg">Create account</h1>
+      <h1 className="title-lg">Create account</h1>
       <p className="mb-8 mt-3 text-ink-soft">For AeroServe members. Use your real name so your hours are credited to you.</p>
 
       <GoogleButton onClick={handleGoogle} />
@@ -87,7 +87,7 @@ export default function SignupForm() {
 
         {error && <Notice kind="error">{error}</Notice>}
 
-        <button type="submit" disabled={loading} className="btn btn-orange w-full">
+        <button type="submit" disabled={loading} className="btn btn-sky w-full">
           {loading ? 'Creating account...' : 'Create account'}
         </button>
       </form>

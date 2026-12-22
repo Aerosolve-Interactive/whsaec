@@ -47,9 +47,9 @@ export function useConfirm() {
         e.preventDefault()
         settle(false)
       }}
-      className="m-auto w-[calc(100%-2.5rem)] max-w-md rounded-2xl border border-line bg-paper-hi p-6 text-ink backdrop:bg-ink/60 md:p-8"
+      className="m-auto w-[calc(100%-2.5rem)] max-w-md rounded border border-line bg-bone-hi p-6 text-ink backdrop:bg-ink/60 md:p-8"
     >
-      <h2 id="confirm-title" className="display-sm">{ask.title}</h2>
+      <h2 id="confirm-title" className="title-md">{ask.title}</h2>
       {ask.body && <p className="mt-3 text-ink-soft">{ask.body}</p>}
       <div className="mt-7 flex flex-wrap justify-end gap-3">
         <button type="button" autoFocus onClick={() => settle(false)} className="btn btn-sm btn-line">

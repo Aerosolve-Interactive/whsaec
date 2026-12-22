@@ -182,7 +182,7 @@ export default function HoursPage() {
     : null
 
   return (
-    <div className="space-y-8 md:space-y-10">
+    <div className="space-y-10">
       <PageHead title="My hours">
         Clock in when you start and clock out when you finish. An officer or admin verifies each entry.
       </PageHead>
@@ -226,7 +226,7 @@ export default function HoursPage() {
                   )}
                 </select>
               </div>
-              <button type="submit" disabled={submitting} className="btn btn-orange sm:min-w-36">
+              <button type="submit" disabled={submitting} className="btn btn-sm btn-sky min-h-[2.875rem]! sm:min-w-36">
                 {submitting ? 'Clocking in...' : 'Clock in'}
               </button>
             </div>
@@ -236,20 +236,17 @@ export default function HoursPage() {
           </form>
         </Panel>
       ) : (
-        <section className="grid overflow-hidden rounded-2xl border border-line bg-paper-hi lg:grid-cols-[1fr_1.4fr]">
-          <div className="on-ink relative bg-ink p-6 text-paper md:p-8">
-            <div className="grid-ink absolute inset-0" aria-hidden="true" />
-            <div className="relative">
-              <h2 className="flex items-center gap-2.5 font-semibold"><LiveDot />Clocked in</h2>
-              <p className="mt-6 font-mono text-[clamp(3.25rem,9vw,4.75rem)] leading-none tracking-[-0.08em] tabular-nums">
-                {formatElapsed(activeSession.clock_in_time, now)}
-              </p>
-              <p className="mt-5 text-fog">
-                {activeSessionLabel}, since {formatClockTime(activeSession.clock_in_time)}
-              </p>
-            </div>
+        <section className="grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-14">
+          <div>
+            <h2 className="title-md flex items-center gap-2.5"><LiveDot />Clocked in</h2>
+            <p className="mt-6 font-display text-[clamp(3.25rem,8vw,4.75rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums">
+              {formatElapsed(activeSession.clock_in_time, now)}
+            </p>
+            <p className="mt-4 text-ink-soft">
+              {activeSessionLabel}, since {formatClockTime(activeSession.clock_in_time)}
+            </p>
           </div>
-          <form onSubmit={handleClockOut} className="space-y-5 p-6 md:p-8">
+          <form onSubmit={handleClockOut} className="space-y-5">
             <div>
               <label htmlFor="description" className="field-label">What did you do?</label>
               <input
@@ -277,7 +274,7 @@ export default function HoursPage() {
 
             {formError && <Notice kind="error">{formError}</Notice>}
 
-            <button type="submit" disabled={submitting} className="btn btn-orange max-sm:w-full">
+            <button type="submit" disabled={submitting} className="btn btn-sky max-sm:w-full">
               {submitting ? 'Clocking out...' : 'Clock out'}
             </button>
           </form>
@@ -303,7 +300,7 @@ export default function HoursPage() {
             <tbody className={table.body}>
               {hours.map((entry) => (
                 <tr key={entry.id} className={table.row}>
-                  <td className={`${table.td} whitespace-nowrap font-mono text-sm text-ink-soft md:pt-[1.125rem]`}>{entry.date}</td>
+                  <td className={`${table.td} whitespace-nowrap text-[0.9375rem] text-ink-soft`}>{entry.date}</td>
                   <td className={`${table.td} max-md:order-first max-md:basis-full`}>
                     <p className="font-semibold leading-snug [overflow-wrap:anywhere]">{entry.description}</p>
                     <p className="text-[0.9375rem] text-ink-soft [overflow-wrap:anywhere]">
@@ -316,7 +313,7 @@ export default function HoursPage() {
                       ? `${formatClockTime(entry.clock_in_time)} to ${formatClockTime(entry.clock_out_time)}`
                       : ''}
                   </td>
-                  <td className={`${table.td} whitespace-nowrap font-mono font-semibold max-md:ml-auto`}>
+                  <td className={`${table.td} whitespace-nowrap tabular-nums font-semibold max-md:ml-auto`}>
                     {entry.hours}<span className="font-normal text-ink-soft"> hrs</span>
                   </td>
                   <td className={table.td}>

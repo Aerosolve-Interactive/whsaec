@@ -26,7 +26,7 @@ export default async function PortalLayout({ children }: { children: React.React
         fullName={profile?.full_name ?? 'Member'}
         role={profile?.role ?? 'member'}
       />
-      <main id="main" className="wrap max-w-[76rem]! py-10 md:py-16">
+      <main id="main" className="wrap wrap-app py-8 md:py-12">
         {children}
       </main>
     </div>

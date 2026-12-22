@@ -50,7 +50,7 @@ export default function AdminMembersPage() {
   }
 
   return (
-    <div className="space-y-8 md:space-y-10">
+    <div className="space-y-10">
       {dialog}
       <PageHead title="Members">
         {loading ? 'Loading...' : `${members.length} total members`}
@@ -85,7 +85,7 @@ export default function AdminMembersPage() {
                     type="button"
                     onClick={() => deleteMember(member.id)}
                     aria-label={`Delete ${member.full_name}`}
-                    className="min-h-11 rounded-[0.625rem] px-3 font-medium text-alert hover:bg-alert-bg"
+                    className="min-h-11 rounded px-3 font-medium text-alert hover:bg-alert-bg"
                   >
                     Delete
                   </button>

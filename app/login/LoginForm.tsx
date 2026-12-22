@@ -59,7 +59,7 @@ export default function LoginForm() {
 
   return (
     <>
-      <h1 className="display-lg">Member login</h1>
+      <h1 className="title-lg">Member login</h1>
       <p className="mb-8 mt-3 text-ink-soft">Sign in to clock in, log hours, and see your projects.</p>
 
       <GoogleButton onClick={handleGoogle} />
@@ -94,7 +94,7 @@ export default function LoginForm() {
           </Notice>
         )}
 
-        <button type="submit" disabled={loading} className="btn btn-orange w-full">
+        <button type="submit" disabled={loading} className="btn btn-sky w-full">
           {loading ? 'Signing in...' : 'Sign in'}
         </button>
       </form>

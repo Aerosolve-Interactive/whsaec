@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-dvh">
       <PortalNav fullName={profile.full_name ?? 'Member'} role={profile.role} area="admin" />
-      <main id="main" className="wrap max-w-[76rem]! py-10 md:py-16">
+      <main id="main" className="wrap wrap-app py-8 md:py-12">
         {children}
       </main>
     </div>
