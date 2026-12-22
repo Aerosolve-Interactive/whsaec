@@ -50,7 +50,7 @@ export default function AdminMembersPage() {
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {dialog}
       <PageHead title="Members">
         {loading ? 'Loading...' : `${members.length} total members`}

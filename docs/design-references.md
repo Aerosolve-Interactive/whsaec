@@ -6,17 +6,19 @@ Internal notes for the PR 10 redesign. Not a public page.
 
 The site has no photographs yet and must look finished without them. An earlier
 version left labeled photo slots and it looked empty, so there are none now.
-Color, type and one working thing do the job instead:
+Color and type do the job instead:
 
 - **Color**: the logo's sky blue (#0EA5E9) as large flat areas with ink text on
   it (6.7:1), white pages, one ink block. #0272AC is the same hue deepened for
   links on white.
 - **Type**: Archivo, narrowed and heavy, at very large sizes. Instrument Sans
   for everything else.
-- **The flight test** (`components/site/FlightTest.tsx`): the one drawing and the
-  one animation on the site. Visitors move the nose weight and throw a glider.
-  The path is computed from lift, drag and gravity, so a light nose really does
-  stall and a heavy one really does dive. It is the thing the kit teaches.
+- **No game, no illustration**: a glider that visitors could throw was tried in
+  the homepage opening and dropped as tacky. The opening is type and color only.
+- **Member and admin screens** share every part (`components/portal/ui.tsx`):
+  white panels on a pale gray page. The member side has a white top bar and
+  leads with a sky block. The admin side has an ink top bar and leads with an
+  ink block, so staff can tell at a glance which one they are in.
 
 ## References viewed on 2026-12-22 at 1440 x 900
 
@@ -38,7 +40,7 @@ black, so nothing came from them.
 ## Rules for changes
 
 - Homepage: six blocks at most. No small label above headlines.
-- White, ink, sky. One ink block. 4px corners.
-- No second illustration and no second animation.
+- White, ink, sky. One ink block per public page. 4px corners.
+- No illustrations, no games, no animation beyond hover and loading states.
 - No stock or generated pictures of children. When real photos arrive, give them
   a section of their own instead of laying type over them.

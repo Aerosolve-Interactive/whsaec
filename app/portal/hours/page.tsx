@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { formatDate } from '@/lib/dates'
 import {
   SESSION_TYPES,
   SESSION_LABELS,
@@ -11,7 +12,7 @@ import {
   formatClockTime,
   formatHours,
 } from '@/lib/hours'
-import { Empty, GrantedPill, HoursPill, LiveDot, LoadingRows, Notice, PageHead, Panel, Readouts, table } from '@/components/portal/ui'
+import { Empty, GrantedPill, HoursPill, LiveDot, LoadingRows, Notice, PageHead, Panel, table } from '@/components/portal/ui'
 
 interface HourEntry {
   id: string
@@ -182,104 +183,117 @@ export default function HoursPage() {
     : null
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <PageHead title="My hours">
         Clock in when you start and clock out when you finish. An officer or admin verifies each entry.
       </PageHead>
 
-      {/* Nothing is shown as 0 until the entries have actually loaded. */}
-      <Readouts
-        items={[
-          { label: 'Total hours', value: loading ? '..' : formatHours(totalHours) },
-          { label: 'Verified hours', value: loading ? '..' : formatHours(verifiedHours) },
-          { label: 'Pending verification', value: loading ? '..' : formatHours(totalHours - verifiedHours) },
-        ]}
-      />
-
-      {loading ? (
-        <Panel><LoadingRows rows={2} /></Panel>
-      ) : !activeSession ? (
-        <Panel title="Clock in">
-          <form onSubmit={handleClockIn} className="space-y-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <div className="flex-1">
-                <label htmlFor="session-type" className="field-label">Session type</label>
-                <select
-                  id="session-type"
-                  value={clockInType}
-                  onChange={(e) => setClockInType(e.target.value)}
-                  aria-invalid={formError ? true : undefined}
-                  className="field"
-                >
-                  <option value="">Select a session type</option>
-                  <optgroup label="Sessions">
-                    {SESSION_TYPES.map((s) => (
-                      <option key={s.value} value={s.value}>{s.label}</option>
-                    ))}
-                  </optgroup>
-                  {projects.length > 0 && (
-                    <optgroup label="Projects">
-                      {projects.map((p) => (
-                        <option key={p.id} value={p.id}>{p.title}</option>
+      <div className="grid gap-6 lg:grid-cols-[1.8fr_1fr]">
+        {loading ? (
+          <Panel><LoadingRows rows={3} /></Panel>
+        ) : !activeSession ? (
+          <section className="on-sky rounded bg-sky-field p-6 md:p-8">
+            <h2 className="title-lg">Starting a session?</h2>
+            <p className="mb-6 mt-1.5">Pick what you are here for, then clock in.</p>
+            <form onSubmit={handleClockIn} className="space-y-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                <div className="flex-1">
+                  <label htmlFor="session-type" className="field-label">Session type</label>
+                  <select
+                    id="session-type"
+                    value={clockInType}
+                    onChange={(e) => setClockInType(e.target.value)}
+                    aria-invalid={formError ? true : undefined}
+                    className="field"
+                  >
+                    <option value="">Select a session type</option>
+                    <optgroup label="Sessions">
+                      {SESSION_TYPES.map((s) => (
+                        <option key={s.value} value={s.value}>{s.label}</option>
                       ))}
                     </optgroup>
-                  )}
-                </select>
+                    {projects.length > 0 && (
+                      <optgroup label="Projects">
+                        {projects.map((p) => (
+                          <option key={p.id} value={p.id}>{p.title}</option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                </div>
+                <button type="submit" disabled={submitting} className="btn btn-sm btn-ink min-h-[2.875rem]! sm:min-w-36">
+                  {submitting ? 'Clocking in...' : 'Clock in'}
+                </button>
               </div>
-              <button type="submit" disabled={submitting} className="btn btn-sm btn-ink min-h-[2.875rem]! sm:min-w-36">
-                {submitting ? 'Clocking in...' : 'Clock in'}
+
+              {formError && <Notice kind="error">{formError}</Notice>}
+              {success && <Notice kind="success">Hours logged successfully. They are pending until someone verifies them.</Notice>}
+            </form>
+          </section>
+        ) : (
+          <section className="on-sky grid gap-8 rounded bg-sky-field p-6 md:grid-cols-[1fr_1.35fr] md:p-8">
+            <div>
+              <h2 className="title-md flex items-center gap-2.5"><LiveDot className="bg-ink" />Clocked in</h2>
+              <p className="mt-5 whitespace-nowrap font-display text-[clamp(3.25rem,6vw,4.25rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums">
+                {formatElapsed(activeSession.clock_in_time, now)}
+              </p>
+              <p className="mt-4 font-medium">
+                {activeSessionLabel}, since {formatClockTime(activeSession.clock_in_time)}
+              </p>
+            </div>
+            <form onSubmit={handleClockOut} className="space-y-5">
+              <div>
+                <label htmlFor="description" className="field-label">What did you do?</label>
+                <input
+                  id="description"
+                  type="text"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  required
+                  className="field"
+                  placeholder="Brief description of your work"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="notes" className="field-label">Notes <span className="font-normal text-ink">(optional)</span></label>
+                <textarea
+                  id="notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  rows={2}
+                  className="field"
+                  placeholder="Any additional notes"
+                />
+              </div>
+
+              {formError && <Notice kind="error">{formError}</Notice>}
+
+              <button type="submit" disabled={submitting} className="btn btn-ink max-sm:w-full">
+                {submitting ? 'Clocking out...' : 'Clock out'}
               </button>
-            </div>
+            </form>
+          </section>
+        )}
 
-            {formError && <Notice kind="error">{formError}</Notice>}
-            {success && <Notice kind="success">Hours logged successfully. They are pending until someone verifies them.</Notice>}
-          </form>
+        {/* Nothing is shown as 0 until the entries have actually loaded. */}
+        <Panel>
+          <dl className="flex h-full flex-col justify-between">
+            {[
+              { label: 'Total hours', value: totalHours },
+              { label: 'Verified hours', value: verifiedHours },
+              { label: 'Pending verification', value: totalHours - verifiedHours },
+            ].map((stat) => (
+              <div key={stat.label} className="flex items-baseline justify-between gap-4 border-b border-line py-4 first:pt-0 last:border-0 last:pb-0">
+                <dt className="text-ink-soft">{stat.label}</dt>
+                <dd className="font-display text-[2rem] font-semibold leading-none tracking-[-0.04em] tabular-nums">
+                  {loading ? '..' : formatHours(stat.value)}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </Panel>
-      ) : (
-        <section className="grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-14">
-          <div>
-            <h2 className="title-md flex items-center gap-2.5"><LiveDot />Clocked in</h2>
-            <p className="mt-6 font-display text-[clamp(3.25rem,8vw,4.75rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums">
-              {formatElapsed(activeSession.clock_in_time, now)}
-            </p>
-            <p className="mt-4 text-ink-soft">
-              {activeSessionLabel}, since {formatClockTime(activeSession.clock_in_time)}
-            </p>
-          </div>
-          <form onSubmit={handleClockOut} className="space-y-5">
-            <div>
-              <label htmlFor="description" className="field-label">What did you do?</label>
-              <input
-                id="description"
-                type="text"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                required
-                className="field"
-                placeholder="Brief description of your work"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="notes" className="field-label">Notes <span className="font-normal text-ink-soft">(optional)</span></label>
-              <textarea
-                id="notes"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={2}
-                className="field"
-                placeholder="Any additional notes"
-              />
-            </div>
-
-            {formError && <Notice kind="error">{formError}</Notice>}
-
-            <button type="submit" disabled={submitting} className="btn btn-ink max-sm:w-full">
-              {submitting ? 'Clocking out...' : 'Clock out'}
-            </button>
-          </form>
-        </section>
-      )}
+      </div>
 
       <Panel title="All entries">
         {loading ? (
@@ -300,7 +314,7 @@ export default function HoursPage() {
             <tbody className={table.body}>
               {hours.map((entry) => (
                 <tr key={entry.id} className={table.row}>
-                  <td className={`${table.td} whitespace-nowrap text-[0.9375rem] text-ink-soft`}>{entry.date}</td>
+                  <td className={`${table.td} whitespace-nowrap text-[0.9375rem] text-ink-soft`}>{formatDate(entry.date)}</td>
                   <td className={`${table.td} max-md:order-first max-md:basis-full`}>
                     <p className="font-semibold leading-snug [overflow-wrap:anywhere]">{entry.description}</p>
                     <p className="text-[0.9375rem] text-ink-soft [overflow-wrap:anywhere]">

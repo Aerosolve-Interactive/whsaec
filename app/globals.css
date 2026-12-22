@@ -15,6 +15,7 @@
   --color-paper: #ffffff;
   --color-paper-hi: #ffffff;
   --color-paper-lo: #e9eff3;
+  --color-app: #f3f6f8;
   --color-line: #cdd6dc;
   --color-sky-field: #0ea5e9;
   --color-sky: #0272ac;
@@ -99,6 +100,9 @@
   .on-sky :focus-visible {
     outline-color: var(--color-ink);
   }
+  .on-dark .on-light :focus-visible {
+    outline-color: var(--color-sky);
+  }
   button:not(:disabled),
   summary,
   select {
@@ -126,6 +130,7 @@
   }
 
   /* Public headlines: Archivo, narrowed and heavy. */
+  .shout-hero,
   .shout-xl,
   .shout-lg,
   .shout-md {
@@ -139,6 +144,11 @@
   }
   .shout-xl {
     font-size: clamp(4rem, 10.3vw, 10rem);
+    line-height: 0.86;
+  }
+  /* Four short lines that fill the homepage opening at any window shape. */
+  .shout-hero {
+    font-size: clamp(3.5rem, min(19vw, 23dvh), 14rem);
     line-height: 0.86;
   }
   .shout-lg {
@@ -267,33 +277,6 @@
     background: #fff;
   }
 
-  /* The nose weight slider */
-  .weight {
-    appearance: none;
-    width: 100%;
-    height: 2.75rem;
-    background: linear-gradient(var(--color-ink), var(--color-ink)) center / 100% 3px no-repeat;
-    cursor: grab;
-  }
-  .weight:active {
-    cursor: grabbing;
-  }
-  .weight::-webkit-slider-thumb {
-    appearance: none;
-    width: 1.875rem;
-    height: 1.875rem;
-    border-radius: 50%;
-    border: 0;
-    background: var(--color-ink);
-  }
-  .weight::-moz-range-thumb {
-    width: 1.875rem;
-    height: 1.875rem;
-    border-radius: 50%;
-    border: 0;
-    background: var(--color-ink);
-  }
-
   /* Forms */
   .field-label {
     display: block;
@@ -362,8 +345,7 @@
   }
 }
 
-/* Motion. The one set piece is the glider on the homepage (FlightTest).
-   Everything else is hover and state feedback. */
+/* Motion is hover and state feedback only. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

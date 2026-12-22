@@ -4,7 +4,6 @@ import { ArrowRight } from 'lucide-react'
 import SiteNav from '@/components/site/SiteNav'
 import SiteFooter from '@/components/site/SiteFooter'
 import DonateButton from '@/components/site/DonateButton'
-import FlightTest from '@/components/site/FlightTest'
 import { FeaturedProject, FeaturedProjectSkeleton } from '@/components/site/FeaturedProject'
 import { ImpactStrip, ImpactStripSkeleton } from '@/components/site/ImpactStrip'
 
@@ -49,20 +48,20 @@ export default function Home() {
     <>
       <SiteNav />
       <main id="main">
-        {/* Hero: a glider the visitor balances and throws */}
-        <section className="on-sky overflow-hidden bg-sky-field">
-          <div className="wrap grid pb-8 pt-8 md:pb-10 md:pt-12 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1fr_minmax(0,30rem)] lg:grid-rows-[auto_1fr_auto] lg:gap-x-16">
-            <h1 className="shout-xl lg:col-span-2">
-              Built by students.
-              <br />
-              Flown by kids.
+        {/* Hero: type and color only */}
+        <section className="on-sky bg-sky-field">
+          <div className="wrap grid gap-x-10 gap-y-8 pb-10 pt-8 md:py-12 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end">
+            <h1 className="shout-hero lg:self-center">
+              <span className="block">Built by </span>
+              <span className="block">students. </span>
+              <span className="block">Flown </span>
+              <span className="block">by kids.</span>
             </h1>
-            <FlightTest skyClass="h-40 md:h-64 lg:order-2 lg:col-span-2 lg:h-auto lg:min-h-52" controlsClass="mt-4 lg:order-4 lg:mt-7" />
-            <div className="mt-5 lg:order-3 lg:mt-7">
+            <div className="lg:max-w-sm lg:justify-self-end">
               <p className="lede max-w-xl font-medium">
                 We are students in Frisco, Texas. We build glider kits and give them to kids.
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3">
+              <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
                 <DonateButton />
                 <Link href="/contact" className="tlink inline-flex min-h-11 items-center">Join or partner</Link>
               </div>

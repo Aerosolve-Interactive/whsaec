@@ -1,8 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import { formatDate } from '@/lib/dates'
 import { formatHours } from '@/lib/hours'
-import { Empty, HoursPill, Panel, ProjectPill, table } from '@/components/portal/ui'
+import { Empty, HoursPill, PageHead, Panel, ProjectPill, Readouts, Summary, table } from '@/components/portal/ui'
 
 /** Joined project columns, which the untyped client can't infer. */
 type JoinedProject = { title?: string; status?: string } | null
@@ -36,36 +37,29 @@ export default async function DashboardPage() {
   const firstName = profile?.full_name?.split(' ')[0]
 
   return (
-    <div className="space-y-10">
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="title-lg">Welcome back{firstName ? `, ${firstName}` : ''}</h1>
-          <Link href="/portal/hours" className="btn btn-sm btn-ink max-sm:w-full">Log hours</Link>
-        </div>
+    <div className="space-y-6">
+      <PageHead
+        title={`Welcome back${firstName ? `, ${firstName}` : ''}`}
+        action={<Link href="/portal/hours" className="btn btn-sm btn-ink max-sm:w-full">Log hours</Link>}
+      />
 
-        <div className="mt-6 grid gap-10 rounded bg-sky-field p-6 md:grid-cols-[1fr_1.2fr] md:items-end md:p-9">
-          <p>
-            <span className="block font-display text-[clamp(5rem,12vw,8rem)] font-semibold leading-[0.78] tracking-[-0.06em] tabular-nums">
-              {formatHours(totalHours)}
-            </span>
-            <span className="mt-5 block font-medium">Total hours</span>
-          </p>
-          <dl className="grid grid-cols-3 gap-4">
-            {[
-              { label: 'Verified hours', value: formatHours(verifiedHours) },
-              { label: 'Pending hours', value: formatHours(pendingHours) },
-              { label: 'Projects', value: contributions.length },
-            ].map((stat) => (
-              <div key={stat.label} className="flex flex-col-reverse justify-end gap-1">
-                <dt className="leading-snug">{stat.label}</dt>
-                <dd className="font-display text-[1.75rem] font-semibold leading-none tracking-[-0.03em] tabular-nums">{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </div>
+      <Summary tone="member" value={formatHours(totalHours)} label="Total hours">
+        {totalHours > 0 && (
+          <div className="mb-6 flex h-3 gap-1" aria-hidden="true">
+            {verifiedHours > 0 && <span className="rounded-xs bg-ink" style={{ flexGrow: verifiedHours }} />}
+            {pendingHours > 0 && <span className="rounded-xs bg-white" style={{ flexGrow: pendingHours }} />}
+          </div>
+        )}
+        <Readouts
+          items={[
+            { label: 'Verified hours', value: formatHours(verifiedHours) },
+            { label: 'Pending hours', value: formatHours(pendingHours) },
+            { label: 'Projects', value: contributions.length },
+          ]}
+        />
+      </Summary>
 
-      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1.8fr_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1.8fr_1fr]">
         <Panel
           title="Recent hours"
           action={
@@ -92,7 +86,7 @@ export default async function DashboardPage() {
               <tbody className={table.body}>
                 {recentHours.map((entry) => (
                   <tr key={entry.id} className={table.row}>
-                    <td className={`${table.td} whitespace-nowrap text-[0.9375rem] text-ink-soft`}>{entry.date}</td>
+                    <td className={`${table.td} whitespace-nowrap text-[0.9375rem] text-ink-soft`}>{formatDate(entry.date)}</td>
                     <td className={`${table.td} max-md:order-first max-md:basis-full`}>
                       <p className="font-semibold leading-snug">{(entry.projects as JoinedProject)?.title ?? 'General'}</p>
                       {entry.description && <p className="text-[0.9375rem] text-ink-soft [overflow-wrap:anywhere]">{entry.description}</p>}

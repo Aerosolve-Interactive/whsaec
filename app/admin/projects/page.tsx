@@ -127,7 +127,7 @@ export default function AdminProjectsPage() {
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {dialog}
       <PageHead
         title="Projects"
@@ -136,7 +136,7 @@ export default function AdminProjectsPage() {
             type="button"
             onClick={() => setAdding(!adding)}
             aria-expanded={adding}
-            className={`btn ${adding ? 'btn-line' : 'btn-ink'}`}
+            className={`btn btn-sm ${adding ? 'btn-line' : 'btn-ink'}`}
           >
             {adding ? 'Cancel' : 'Add project'}
           </button>
@@ -195,15 +195,15 @@ export default function AdminProjectsPage() {
       {loading ? (
         <Panel><LoadingRows /></Panel>
       ) : projects.length === 0 ? (
-        <Empty title="No projects yet.">Add the first one to start assigning members.</Empty>
+        <Panel><Empty title="No projects yet.">Add the first one to start assigning members.</Empty></Panel>
       ) : (
-        <ul>
+        <ul className="space-y-4">
           {projects.map((project) => {
             const projectContributions = contributions.filter(c => c.project_id === project.id)
             const isExpanded = expandedProject === project.id
 
             return (
-              <li key={project.id} className="border-t border-line last:border-b">
+              <li key={project.id} className="rounded border border-line bg-paper-hi px-5 md:px-6">
                 <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-5">
                   <div className="min-w-0">
                     <h2 className="title-md">{project.title}</h2>
@@ -212,15 +212,15 @@ export default function AdminProjectsPage() {
                       {projectContributions.length} {projectContributions.length === 1 ? 'member' : 'members'} assigned
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2 max-sm:w-full">
                     <select value={project.status} onChange={(e) => updateStatus(project.id, e.target.value)}
-                      aria-label={`Status of ${project.title}`} className="field field-sm w-36!">
+                      aria-label={`Status of ${project.title}`} className="field field-sm min-w-0 max-sm:flex-1 max-sm:bg-position-[right_0.6rem_center] max-sm:pr-7! sm:w-36!">
                       <option value="active">Active</option>
-                  <option value="upcoming">Upcoming</option>
-                  <option value="completed">Completed</option>
+                      <option value="upcoming">Upcoming</option>
+                      <option value="completed">Completed</option>
                     </select>
                     <button type="button" onClick={() => setExpandedProject(isExpanded ? null : project.id)}
-                      aria-expanded={isExpanded} className="btn btn-sm btn-line">
+                      aria-expanded={isExpanded} className="btn btn-sm btn-line max-sm:px-3!">
                       {isExpanded ? 'Hide' : 'Manage'}
                     </button>
                     <button type="button" onClick={() => deleteProject(project.id)}
@@ -232,7 +232,7 @@ export default function AdminProjectsPage() {
                 </div>
 
                 {isExpanded && (
-                  <div className="grid gap-8 pb-8 pt-2 lg:grid-cols-2 lg:gap-14">
+                  <div className="grid gap-8 border-t border-line py-6 lg:grid-cols-2 lg:gap-14">
                     <div>
                       <h3 className="font-semibold">Assigned members</h3>
                       {projectContributions.length === 0 ? (

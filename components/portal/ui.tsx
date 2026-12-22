@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react'
 import { AlertTriangle, Check, CheckCircle2, Clock } from 'lucide-react'
 
-/** Building blocks shared by the member portal and the admin area. */
+/**
+ * Building blocks shared by the member portal and the admin area. Same parts
+ * in both. The member side leads with sky, the admin side with ink, so staff
+ * can always tell which one they are in.
+ */
 
 export function PageHead({
   title,
@@ -35,9 +39,9 @@ export function Panel({
   className?: string
 }) {
   return (
-    <section className={className}>
+    <section className={`rounded border border-line bg-paper-hi p-5 md:p-6 ${className}`}>
       {(title || action) && (
-        <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
+        <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-3">
           {title && <h2 className="title-md">{title}</h2>}
           {action}
         </div>
@@ -47,28 +51,57 @@ export function Panel({
   )
 }
 
-/** A row of figures between two rules. */
+/** Figures beside a main number. Inherits its colors from the block it sits in. */
 export function Readouts({ items }: { items: { label: string; value: ReactNode }[] }) {
   return (
-    <dl className={`grid grid-cols-2 gap-x-6 gap-y-6 border-y border-line py-6 ${items.length === 3 ? 'sm:grid-cols-3' : 'md:grid-cols-4'}`}>
+    <dl className="grid grid-cols-3 gap-4">
       {items.map((item) => (
         <div key={item.label} className="flex flex-col-reverse justify-end gap-1">
-          <dt className="text-[0.9375rem] leading-snug text-ink-soft">{item.label}</dt>
-          <dd className="font-display text-[2rem] font-semibold leading-none tracking-[-0.04em] tabular-nums">{item.value}</dd>
+          <dt className="text-[0.9375rem] leading-snug">{item.label}</dt>
+          <dd className="font-display text-[1.75rem] font-semibold leading-none tracking-[-0.03em] tabular-nums">{item.value}</dd>
         </div>
       ))}
     </dl>
   )
 }
 
+/** The big number at the top of an overview page. */
+export function Summary({
+  tone,
+  value,
+  label,
+  children,
+}: {
+  tone: 'member' | 'admin'
+  value: ReactNode
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <section
+      className={`grid gap-x-12 gap-y-9 rounded p-6 md:grid-cols-[1fr_1.2fr] md:items-end md:p-8 ${
+        tone === 'admin' ? 'on-dark bg-ink text-white' : 'on-sky bg-sky-field'
+      }`}
+    >
+      <p>
+        <span className="block font-display text-[clamp(4.5rem,10vw,7rem)] font-semibold leading-[0.78] tracking-[-0.055em] tabular-nums">
+          {value}
+        </span>
+        <span className="mt-5 block text-lg font-medium leading-snug">{label}</span>
+      </p>
+      <div>{children}</div>
+    </section>
+  )
+}
+
 export function HoursPill({ verified }: { verified: boolean }) {
   return verified ? (
-    <span className="pill border-sky text-sky">
+    <span className="pill bg-[#d9f0fc] text-[#04557f]">
       <Check size={13} strokeWidth={2.75} aria-hidden="true" />
       Verified
     </span>
   ) : (
-    <span className="pill border-[#7a848c] text-ink">
+    <span className="pill bg-paper-lo text-ink">
       <Clock size={13} strokeWidth={2.25} aria-hidden="true" />
       Pending
     </span>
@@ -76,17 +109,22 @@ export function HoursPill({ verified }: { verified: boolean }) {
 }
 
 export function GrantedPill() {
-  return <span className="pill border-[#7a848c] text-ink">Granted</span>
+  return <span className="pill bg-paper-lo text-ink">Granted</span>
 }
 
 export function ProjectPill({ status }: { status?: string | null }) {
   const tone =
     status === 'active'
-      ? 'border-sky text-sky'
+      ? 'bg-[#d9f0fc] text-[#04557f]'
       : status === 'upcoming'
-        ? 'border-[#7a848c] text-ink'
+        ? 'bg-paper-lo text-ink'
         : 'border-line text-ink-soft'
   return <span className={`pill capitalize ${tone}`}>{status}</span>
+}
+
+export function RolePill({ role }: { role: string }) {
+  const staff = role === 'admin' || role === 'officer'
+  return <span className={`pill capitalize ${staff ? 'bg-ink text-white' : 'bg-paper-lo text-ink'}`}>{role}</span>
 }
 
 export function Notice({ kind, children }: { kind: 'error' | 'success'; children: ReactNode }) {
@@ -105,7 +143,7 @@ export function Notice({ kind, children }: { kind: 'error' | 'success'; children
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="border-y border-line py-10">
+    <div className="py-4">
       <p className="font-semibold">{title}</p>
       {children && <div className="mt-1 max-w-md text-ink-soft">{children}</div>}
     </div>
@@ -130,8 +168,8 @@ export function Avatar({ name }: { name?: string | null }) {
   )
 }
 
-export function LiveDot() {
-  return <span className="live-dot inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-sky" aria-hidden="true" />
+export function LiveDot({ className = 'bg-sky' }: { className?: string }) {
+  return <span className={`live-dot inline-block h-2.5 w-2.5 shrink-0 rounded-full ${className}`} aria-hidden="true" />
 }
 
 /* Tables that turn into stacked rows on small screens. */

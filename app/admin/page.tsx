@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { formatDate } from '@/lib/dates'
 import { formatHours } from '@/lib/hours'
-import { Avatar, Empty, PageHead, Panel, Readouts } from '@/components/portal/ui'
+import { Avatar, Empty, PageHead, Panel, Readouts, RolePill, Summary } from '@/components/portal/ui'
 
 export default async function AdminPage() {
   const supabase = await createClient()
@@ -23,22 +24,32 @@ export default async function AdminPage() {
   const pendingHours = hours.filter(h => !h.verified)
 
   return (
-    <div className="space-y-10">
-      <PageHead title="Admin overview">Manage members, hours, and projects.</PageHead>
+    <div className="space-y-6">
+      <PageHead
+        title="Admin overview"
+        action={<Link href="/admin/hours" className="btn btn-sm btn-ink max-sm:w-full">Review hours</Link>}
+      >
+        Manage members, hours, and projects.
+      </PageHead>
 
-      <Readouts
-        items={[
-          { label: 'Total members', value: members.length },
-          { label: 'Total hours logged', value: formatHours(totalHours) },
-          { label: 'Entries to verify', value: pendingHours.length },
-          { label: 'Active projects', value: projects.filter(p => p.status === 'active').length },
-        ]}
-      />
+      <Summary
+        tone="admin"
+        value={pendingHours.length}
+        label={pendingHours.length === 1 ? 'Entry to verify' : 'Entries to verify'}
+      >
+        <Readouts
+          items={[
+            { label: 'Total members', value: members.length },
+            { label: 'Total hours logged', value: formatHours(totalHours) },
+            { label: 'Active projects', value: projects.filter(p => p.status === 'active').length },
+          ]}
+        />
+      </Summary>
 
-      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
         <Panel
           title="Waiting for verification"
-          action={<Link href="/admin/hours" className="tlink inline-flex min-h-11 items-center">Review hours</Link>}
+          action={<Link href="/admin/hours" className="tlink inline-flex min-h-11 items-center">See all</Link>}
         >
           {pendingHours.length === 0 ? (
             <Empty title="No pending hours.">Everything logged so far has been verified.</Empty>
@@ -49,7 +60,7 @@ export default async function AdminPage() {
                   <div className="min-w-0">
                     <p className="font-semibold leading-snug">{(entry.profiles as { full_name: string } | null)?.full_name}</p>
                     <p className="text-[0.9375rem] text-ink-soft [overflow-wrap:anywhere]">{entry.description}</p>
-                    <p className="mt-0.5 tabular-nums text-sm text-ink-soft">{entry.date}</p>
+                    <p className="mt-0.5 tabular-nums text-sm text-ink-soft">{formatDate(entry.date)}</p>
                   </div>
                   <span className="whitespace-nowrap tabular-nums font-semibold">
                     {entry.hours}<span className="font-normal text-ink-soft"> hrs</span>
@@ -74,13 +85,7 @@ export default async function AdminPage() {
                     <p className="truncate text-sm text-ink-soft">{member.email}</p>
                   </div>
                 </div>
-                <span className={`pill capitalize ${
-                  member.role === 'admin' || member.role === 'officer'
-                    ? 'bg-ink text-paper'
-                    : 'border-[#7a848c] text-ink-soft'
-                }`}>
-                  {member.role}
-                </span>
+                <RolePill role={member.role} />
               </li>
             ))}
           </ul>

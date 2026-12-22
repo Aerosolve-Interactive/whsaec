@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Empty, PageHead, ProjectPill } from '@/components/portal/ui'
+import { formatDate } from '@/lib/dates'
+import { Empty, PageHead, Panel, ProjectPill } from '@/components/portal/ui'
 
 interface ProjectInfo {
   title: string
@@ -14,7 +15,7 @@ function ProjectFacts({ project, role }: { project: ProjectInfo | null; role?: s
   const facts = [
     { label: 'Your role', value: role },
     { label: 'Partner', value: project?.nonprofit_partner },
-    { label: 'Started', value: project?.start_date },
+    { label: 'Started', value: formatDate(project?.start_date) },
   ].filter((f) => f.value)
   if (facts.length === 0) return null
   return (
@@ -45,19 +46,18 @@ export default async function PortalProjectsPage() {
     .order('created_at', { ascending: false })
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-6">
       <PageHead title="My projects">The teams you are on, and everything the club is building.</PageHead>
 
       {contributions && contributions.length > 0 && (
-        <section>
-          <h2 className="title-md">Your contributions</h2>
-          <ul className="mt-4">
+        <Panel title="Your contributions">
+          <ul>
             {contributions.map((c) => {
               const project = c.projects as ProjectInfo | null
               return (
-                <li key={c.id} className="border-t border-line py-6 last:border-b">
+                <li key={c.id} className="border-b border-line py-6 first:pt-0 last:border-0 last:pb-0">
                   <div className="flex items-start justify-between gap-4">
-                    <h3 className="title-md">{project?.title}</h3>
+                    <h3 className="text-lg font-semibold leading-snug">{project?.title}</h3>
                     <ProjectPill status={project?.status} />
                   </div>
                   {project?.description && <p className="mt-3 max-w-2xl text-ink-soft">{project.description}</p>}
@@ -72,17 +72,16 @@ export default async function PortalProjectsPage() {
               )
             })}
           </ul>
-        </section>
+        </Panel>
       )}
 
-      <section>
-        <h2 className="title-md">All club projects</h2>
+      <Panel title="All club projects">
         {allProjects && allProjects.length > 0 ? (
-          <ul className="mt-4 border-t border-line">
+          <ul>
             {allProjects.map((project) => (
-              <li key={project.id} className="border-b border-line py-6">
+              <li key={project.id} className="border-b border-line py-6 first:pt-0 last:border-0 last:pb-0">
                 <div className="flex items-start justify-between gap-4">
-                  <h3 className="title-md">{project.title}</h3>
+                  <h3 className="text-lg font-semibold leading-snug">{project.title}</h3>
                   <ProjectPill status={project.status} />
                 </div>
                 {project.description && <p className="mt-2 max-w-2xl text-ink-soft">{project.description}</p>}
@@ -91,9 +90,9 @@ export default async function PortalProjectsPage() {
             ))}
           </ul>
         ) : (
-          <div className="mt-6"><Empty title="No projects yet." /></div>
+          <Empty title="No projects yet." />
         )}
-      </section>
+      </Panel>
     </div>
   )
 }

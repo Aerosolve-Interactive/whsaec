@@ -60,24 +60,27 @@ export default function PortalNav({ fullName, role, area = 'portal' }: Props) {
     router.push('/login')
   }
 
+  const admin = area === 'admin'
   const links =
     area === 'admin'
-      ? [...ADMIN_LINKS, { href: '/portal/dashboard', label: 'Back to Portal' }]
+      ? ADMIN_LINKS
       : isStaff
         ? [...PORTAL_LINKS, { href: '/admin', label: 'Admin' }]
         : PORTAL_LINKS
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper">
+    <header
+      className={`sticky top-0 z-40 border-b ${admin ? 'on-dark border-ink bg-ink text-white' : 'border-line bg-paper'}`}
+    >
       <div className="wrap wrap-app flex flex-wrap items-center gap-x-8">
         <Link href="/" className="flex h-16 items-center gap-3">
           <Wordmark />
-          {area === 'admin' && <span className="pill border-[#7a848c]">Admin</span>}
+          {admin && <span className="pill bg-sky-field text-ink">Admin</span>}
         </Link>
 
         <nav
           aria-label={area === 'admin' ? 'Admin' : 'Member portal'}
-          className="order-last -mx-5 basis-[calc(100%+2.5rem)] overflow-x-auto border-t border-line px-2 md:order-none md:mx-0 md:basis-auto md:overflow-visible md:border-0 md:px-0"
+          className={`order-last -mx-5 basis-[calc(100%+2.5rem)] overflow-x-auto border-t px-2 md:order-none md:mx-0 md:basis-auto md:overflow-visible md:border-0 md:px-0 ${admin ? 'border-white/20' : 'border-line'}`}
         >
           <ul className="flex">
             {links.map((link) => {
@@ -88,7 +91,9 @@ export default function PortalNav({ fullName, role, area = 'portal' }: Props) {
                     href={link.href}
                     aria-current={here ? 'page' : undefined}
                     className={`flex h-12 items-center whitespace-nowrap border-b-2 px-3 pt-0.5 transition-colors md:h-16 md:px-4 ${
-                      here ? 'border-ink font-semibold' : 'border-transparent text-ink-soft hover:text-ink'
+                      here
+                        ? `font-semibold ${admin ? 'border-sky-field' : 'border-ink'}`
+                        : `border-transparent ${admin ? 'text-white/75 hover:text-white' : 'text-ink-soft hover:text-ink'}`
                     }`}
                   >
                     {link.label}
@@ -99,7 +104,12 @@ export default function PortalNav({ fullName, role, area = 'portal' }: Props) {
           </ul>
         </nav>
 
-        <div className="relative ml-auto" ref={ref}>
+        <div className="relative ml-auto flex items-center gap-6" ref={ref}>
+          {admin && (
+            <Link href="/portal/dashboard" className="hidden min-h-11 items-center text-white/75 hover:text-white lg:inline-flex">
+              Back to my dashboard
+            </Link>
+          )}
           <button
             ref={button}
             type="button"
@@ -108,7 +118,7 @@ export default function PortalNav({ fullName, role, area = 'portal' }: Props) {
             aria-controls="account-menu"
             className="flex h-11 items-center gap-2.5"
           >
-            <span className="grid h-8 w-8 place-items-center rounded bg-paper-lo text-sm font-semibold" aria-hidden="true">
+            <span className="grid h-8 w-8 place-items-center rounded bg-paper-lo text-sm font-semibold text-ink" aria-hidden="true">
               {fullName.charAt(0).toUpperCase()}
             </span>
             <span className="max-sm:sr-only">{fullName.split(' ')[0]}</span>
@@ -117,7 +127,7 @@ export default function PortalNav({ fullName, role, area = 'portal' }: Props) {
           </button>
 
           {open && (
-            <div id="account-menu" className="absolute right-0 top-13 z-50 w-60 overflow-hidden rounded border border-line bg-paper-hi shadow-[0_8px_24px_-8px_rgb(16_20_24/0.25)]">
+            <div id="account-menu" className="on-light absolute right-0 top-13 z-50 w-60 overflow-hidden rounded border border-line bg-paper-hi text-ink shadow-[0_8px_24px_-8px_rgb(16_20_24/0.25)]">
               <div className="border-b border-line px-4 py-3">
                 <p className="font-semibold leading-snug">{fullName}</p>
                 <p className="text-sm capitalize text-ink-soft">{role}</p>
@@ -127,7 +137,7 @@ export default function PortalNav({ fullName, role, area = 'portal' }: Props) {
                 className="flex min-h-11 items-center px-4 hover:bg-paper-lo"
                 onClick={() => setOpen(false)}
               >
-                Dashboard
+                {admin ? 'My dashboard' : 'Dashboard'}
               </Link>
               <button
                 type="button"

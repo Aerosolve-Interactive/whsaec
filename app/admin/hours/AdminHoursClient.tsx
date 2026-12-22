@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { formatDate } from '@/lib/dates'
 import {
   SESSION_LABELS,
   computeSessionHours,
@@ -275,8 +276,15 @@ export default function AdminHoursClient() {
     return true
   })
 
+  const counts = {
+    pending: hours.filter(h => !h.verified).length,
+    verified: hours.filter(h => h.verified).length,
+    granted: hours.filter(h => h.entry_type === 'admin_grant').length,
+    all: hours.length,
+  }
+
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {dialog}
       <PageHead
         title="Hours"
@@ -285,7 +293,7 @@ export default function AdminHoursClient() {
             type="button"
             onClick={() => { setGrantOpen(o => !o); setGrantError(''); setGrantSuccess('') }}
             aria-expanded={grantOpen}
-            className={`btn ${grantOpen ? 'btn-line' : 'btn-ink'}`}
+            className={`btn btn-sm ${grantOpen ? 'btn-line' : 'btn-ink'}`}
           >
             {grantOpen ? 'Close' : 'Grant hours'}
           </button>
@@ -383,11 +391,10 @@ export default function AdminHoursClient() {
       )}
 
       {activeSessions.length > 0 && (
-        <section className="border-y border-line py-6">
-          <h2 className="title-md">Currently clocked in</h2>
-          <ul className="mt-3">
+        <Panel title="Currently clocked in">
+          <ul>
             {activeSessions.map((session) => (
-              <li key={session.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-4 last:pb-0">
+              <li key={session.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line py-4 first:pt-0 last:border-0 last:pb-0">
                 <div className="flex min-w-0 items-start gap-3">
                   <span className="pt-0.5"><LiveDot /></span>
                   <div>
@@ -412,22 +419,25 @@ export default function AdminHoursClient() {
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
       )}
 
       <Panel>
-        <div role="group" aria-label="Filter entries" className="mb-6 flex flex-wrap gap-2">
+        <div role="group" aria-label="Filter entries" className="mb-5 flex rounded bg-paper-lo p-1 sm:w-fit">
           {(['pending', 'verified', 'granted', 'all'] as const).map((f) => (
             <button
               key={f}
               type="button"
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
-              className={`min-h-11 rounded border px-4 font-semibold capitalize transition-colors ${
-                filter === f ? 'border-ink bg-ink text-paper' : 'border-ink/35 hover:border-ink'
+              className={`min-h-11 flex-1 whitespace-nowrap rounded-xs px-2.5 font-semibold capitalize transition-colors sm:px-4 ${
+                filter === f ? 'bg-ink text-white' : 'text-ink hover:bg-white'
               }`}
             >
               {f}
+              {!loading && (
+                <span className="ml-1.5 font-normal tabular-nums max-sm:hidden">{counts[f]}</span>
+              )}
             </button>
           ))}
         </div>
@@ -455,7 +465,7 @@ export default function AdminHoursClient() {
               {filtered.map((entry) => (
                 <tr key={entry.id} className={table.row}>
                   <td className={`${table.td} whitespace-nowrap text-[0.9375rem] text-ink-soft`}>
-                    {entry.date}
+                    {formatDate(entry.date)}
                     {entry.clock_in_time && entry.clock_out_time && (
                       <span className="block font-sans max-md:ml-2 max-md:inline">
                         {formatClockTime(entry.clock_in_time)} to {formatClockTime(entry.clock_out_time)}
@@ -480,7 +490,7 @@ export default function AdminHoursClient() {
                       {entry.entry_type === 'admin_grant' && <GrantedPill />}
                     </span>
                   </td>
-                  <td className={`${table.td} max-md:basis-full md:py-2!`}>
+                  <td className={`${table.td} max-md:ml-auto md:py-2!`}>
                     <span className="flex items-center gap-2 md:justify-end">
                       {entry.verified ? (
                         <button type="button" onClick={() => unverifyHour(entry.id)} className="btn btn-sm btn-line">
