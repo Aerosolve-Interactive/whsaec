@@ -50,21 +50,19 @@ export default function Home() {
       <main id="main">
         {/* Hero: type and color only */}
         <section className="on-sky bg-sky-field">
-          <div className="wrap grid gap-x-10 gap-y-8 pb-10 pt-8 md:py-12 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end">
-            <h1 className="shout-hero lg:self-center">
-              <span className="block">Built by </span>
-              <span className="block">students. </span>
-              <span className="block">Flown </span>
-              <span className="block">by kids.</span>
+          <div className="wrap flex flex-col items-center justify-center py-14 text-center md:py-20 lg:min-h-[min(82dvh,52rem)]">
+            {/* Two lines, or four on a phone, always broken between phrases. */}
+            <h1 className="shout-hero md:whitespace-nowrap">
+              <span className="block"><span className="max-md:block">Built by </span>students. </span>
+              <span className="block"><span className="max-md:block">Flown </span>by kids.</span>
             </h1>
-            <div className="lg:max-w-sm lg:justify-self-end">
-              <p className="lede max-w-xl font-medium">
-                We are students in Frisco, Texas. We build glider kits and give them to kids.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
-                <DonateButton />
-                <Link href="/contact" className="tlink inline-flex min-h-11 items-center">Join or partner</Link>
-              </div>
+            <p className="lede mt-8 max-w-xl text-balance font-medium md:mt-10">
+              <span className="sm:block">We are students in Frisco, Texas. </span>
+              We build glider kits and give them to kids.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+              <DonateButton />
+              <Link href="/contact" className="tlink inline-flex min-h-11 items-center">Join or partner</Link>
             </div>
           </div>
         </section>

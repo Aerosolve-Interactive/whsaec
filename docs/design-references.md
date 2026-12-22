@@ -14,7 +14,9 @@ Color and type do the job instead:
 - **Type**: Archivo, narrowed and heavy, at very large sizes. Instrument Sans
   for everything else.
 - **No game, no illustration**: a glider that visitors could throw was tried in
-  the homepage opening and dropped as tacky. The opening is type and color only.
+  the homepage opening and dropped as tacky. The opening is type and color only,
+  centered: two lines of headline, one sentence, two actions. A left-aligned
+  four-line version was tried and its spacing looked off.
 - **Member and admin screens** share every part (`components/portal/ui.tsx`):
   white panels on a pale gray page. The member side has a white top bar and
   leads with a sky block. The admin side has an ink top bar and leads with an
@@ -31,6 +33,7 @@ Color and type do the job instead:
 | [teenage.engineering](https://teenage.engineering/products) | Ruled index: name, what it is, status | /projects, /curriculum | Pictograms, black page |
 | [linear.app](https://linear.app/), [raycast.com](https://www.raycast.com/) | Quiet type, thin dividers, one main action | Member and admin screens | Dark theme, glow |
 | [siteinspire.com](https://www.siteinspire.com/) | Confidence to leave space empty | Spacing | Any single site |
+| [gumroad.com](https://gumroad.com/) | Centered stack on a flat color: headline, one sentence, two actions side by side | Homepage opening | Floating coins |
 | PR 8 (our earlier redesign) | Color taken from the logo, stats in one row | Palette, homepage numbers | Rake pattern, giant logo, its SQL migration |
 
 Patagonia and NASA were viewed too, but what they do depends on photographs.

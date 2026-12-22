@@ -146,10 +146,16 @@
     font-size: clamp(4rem, 10.3vw, 10rem);
     line-height: 0.86;
   }
-  /* Four short lines that fill the homepage opening at any window shape. */
+  /* The homepage headline: four lines on a phone, two from 48rem up. */
   .shout-hero {
-    font-size: clamp(3.5rem, min(19vw, 23dvh), 14rem);
-    line-height: 0.86;
+    font-size: 19vw;
+    line-height: 0.88;
+    word-spacing: 0.06em;
+  }
+  @media (min-width: 48rem) {
+    .shout-hero {
+      font-size: min(10.4vw, 10rem);
+    }
   }
   .shout-lg {
     font-size: clamp(2.875rem, 7vw, 6.25rem);
