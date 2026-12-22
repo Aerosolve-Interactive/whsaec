@@ -241,7 +241,7 @@ export default function HoursPage() {
 
       <div className={`grid gap-6 lg:grid-cols-[1.8fr_1fr] ${activeSession ? 'items-start' : ''}`}>
         {loading ? (
-          <Panel><LoadingRows rows={3} /></Panel>
+          <div role="status" aria-label="Loading" className="skeleton min-h-60 rounded bg-sky-field/25 md:min-h-56" />
         ) : !activeSession ? (
           <section className="on-sky rounded bg-sky-field p-6 md:p-8">
             <h2 className="title-lg">Starting a session?</h2>
@@ -272,7 +272,7 @@ export default function HoursPage() {
                     )}
                   </select>
                 </div>
-                <button type="submit" disabled={submitting} className="btn btn-sm btn-ink min-h-[2.875rem]! sm:min-w-36">
+                <button type="submit" disabled={submitting} aria-busy={submitting} className="btn btn-sm btn-ink min-h-[2.875rem]! sm:min-w-36">
                   {submitting ? 'Clocking in...' : 'Clock in'}
                 </button>
               </div>
@@ -354,7 +354,7 @@ export default function HoursPage() {
               {formError && <Notice kind="error">{formError}</Notice>}
 
               <div className="flex flex-wrap gap-3">
-                <button type="submit" disabled={submitting} className="btn btn-ink max-sm:w-full">
+                <button type="submit" disabled={submitting} aria-busy={submitting} className="btn btn-ink max-sm:w-full">
                   {submitting ? 'Clocking out...' : 'Clock out'}
                 </button>
                 <button type="button" onClick={cancelSession} disabled={submitting} className="btn btn-line max-sm:w-full">

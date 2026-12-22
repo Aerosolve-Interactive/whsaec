@@ -87,7 +87,7 @@ export default function SignupForm() {
 
         {error && <Notice kind="error">{error}</Notice>}
 
-        <button type="submit" disabled={loading} className="btn btn-ink w-full">
+        <button type="submit" disabled={loading} aria-busy={loading} className="btn btn-ink w-full">
           {loading ? 'Creating account...' : 'Create account'}
         </button>
       </form>

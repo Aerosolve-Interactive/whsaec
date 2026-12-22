@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import CountUp from '@/components/motion/CountUp'
+import Reveal from '@/components/motion/Reveal'
 import { formatDate } from '@/lib/dates'
 import { formatHours } from '@/lib/hours'
 import { Empty, HoursPill, PageHead, Panel, ProjectPill, Readouts, Summary, table } from '@/components/portal/ui'
@@ -43,12 +45,12 @@ export default async function DashboardPage() {
         action={<Link href="/portal/hours" className="btn btn-sm btn-ink max-sm:w-full">Log hours</Link>}
       />
 
-      <Summary tone="member" value={formatHours(totalHours)} label="Total hours">
+      <Summary tone="member" value={<CountUp text={formatHours(totalHours)} ms={600} />} label="Total hours">
         {totalHours > 0 && (
-          <div className="mb-6 flex h-3 gap-1" aria-hidden="true">
+          <Reveal kind="wipe" className="mb-6 flex h-3 gap-1" aria-hidden="true">
             {verifiedHours > 0 && <span className="rounded-xs bg-ink" style={{ flexGrow: verifiedHours }} />}
             {pendingHours > 0 && <span className="rounded-xs bg-white" style={{ flexGrow: pendingHours }} />}
-          </div>
+          </Reveal>
         )}
         <Readouts
           items={[

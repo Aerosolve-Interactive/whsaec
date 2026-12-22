@@ -94,7 +94,7 @@ export default function LoginForm() {
           </Notice>
         )}
 
-        <button type="submit" disabled={loading} className="btn btn-ink w-full">
+        <button type="submit" disabled={loading} aria-busy={loading} className="btn btn-ink w-full">
           {loading ? 'Signing in...' : 'Sign in'}
         </button>
       </form>
