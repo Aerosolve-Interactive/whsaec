@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Sans } from "next/font/google";
 import { OG_IMAGE } from "@/lib/meta";
+import { MOTION_SCRIPT } from "@/lib/motion";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -75,7 +76,12 @@ export default function RootLayout({
       lang="en"
       className={`${sans.variable} ${display.variable}`}
       data-scroll-behavior="smooth"
+      // MOTION_SCRIPT and SiteNav set data attributes on this element.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
+      </head>
       <body className="antialiased">{children}</body>
     </html>
   );

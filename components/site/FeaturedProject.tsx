@@ -1,5 +1,8 @@
 import Link from 'next/link'
+import Line, { Words } from '@/components/motion/Line'
+import Reveal from '@/components/motion/Reveal'
 import { getPublicProjects, isGlider, projectStatus } from '@/lib/projects'
+import KitDiagram from './KitDiagram'
 
 const gliderSteps = [
   { title: 'We make the kit.', body: 'Members design the glider and build the parts by hand.' },
@@ -22,7 +25,7 @@ export async function FeaturedProject() {
     <div className="wrap section">
       <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
         <div>
-          <h2 id="project" className="shout-xl">{current.title}</h2>
+          <Reveal as="h2" kind="lines" id="project" className="shout-xl"><Words>{current.title}</Words></Reveal>
           <p className="lede mt-6 max-w-2xl">
             {glider ? 'Our first project. We build gliders, and kids in our community keep them.' : current.description}
           </p>
@@ -33,14 +36,23 @@ export async function FeaturedProject() {
       </div>
 
       {glider && (
-        <ol className="mt-14 md:mt-24">
-          {gliderSteps.map((step) => (
-            <li key={step.title} className="grid gap-x-12 gap-y-3 border-t-[3px] border-ink py-7 md:grid-cols-[2.2fr_1fr] md:items-end md:py-10">
-              <h3 className="shout-lg">{step.title}</h3>
-              <p className="text-lg leading-normal">{step.body}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="kit-story mt-14 grid gap-x-16 gap-y-10 lg:mt-20 lg:grid-cols-[1.1fr_1fr]">
+          <div className="kit-figure lg:order-2">
+            <KitDiagram className="mx-auto w-full max-w-xl lg:sticky lg:top-[max(6rem,calc(50vh-14rem))]" />
+          </div>
+          <div className="rail-scroll relative">
+            <span className="rail" aria-hidden="true" />
+            <ol>
+              {gliderSteps.map((step, i) => (
+                <li key={step.title} className="py-9 pl-7 md:pl-12 lg:py-20">
+                  <Reveal kind="lines" className="shout-md text-sky" aria-hidden="true"><Line>{i + 1}</Line></Reveal>
+                  <h3 className="step-title shout-lg mt-3">{step.title}</h3>
+                  <p className="mt-5 max-w-md text-lg leading-normal">{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
       )}
 
       {others.length > 0 && (

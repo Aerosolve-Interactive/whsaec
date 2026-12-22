@@ -1,4 +1,7 @@
 import Link from 'next/link'
+import { ArrowUp } from 'lucide-react'
+import Line from '@/components/motion/Line'
+import Reveal from '@/components/motion/Reveal'
 import { DONATE_URL } from '@/lib/donate'
 import { PUBLIC_NAV } from '@/lib/site'
 import { Wordmark } from './Brand'
@@ -40,9 +43,16 @@ export default function SiteFooter() {
           </ul>
         </nav>
       </div>
-      <p className="wrap pb-10 text-sm">
-        © {new Date().getFullYear()} AeroServe Youth Program. All rights reserved.
-      </p>
+      <div className="wrap" aria-hidden="true">
+        <Reveal kind="lines" className="shout-footer"><Line>AeroServe</Line></Reveal>
+      </div>
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-6 text-sm">
+        <p>© {new Date().getFullYear()} AeroServe Youth Program. All rights reserved.</p>
+        <a href="#top" className="to-top inline-flex min-h-11 items-center gap-2 text-base hover:underline hover:underline-offset-4">
+          Back to top
+          <ArrowUp size={18} aria-hidden="true" />
+        </a>
+      </div>
     </footer>
   )
 }
