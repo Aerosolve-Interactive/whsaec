@@ -4,24 +4,48 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ══════════════════════════════════════════════════════════════
+   AeroServe design tokens
+   Ink + Paper carry the page. Orange is for the one action that
+   matters in a section. Sky and Balsa are drawing/material accents.
+
+   Contrast notes (WCAG AA):
+   - Text on orange is ink, not white (white on orange is only 3:1).
+   - `sky` is for lines and for text on ink. For text on paper use
+     `sky-deep`.
+   ══════════════════════════════════════════════════════════════ */
+@theme {
+  --color-ink: #0a1628;
+  --color-ink-800: #11203a;
+  --color-ink-700: #1c2e4c;
+  --color-ink-soft: #3a4659;
+  --color-ink-mute: #596374;
+  --color-paper: #f7f2e9;
+  --color-paper-hi: #fdfbf6;
+  --color-paper-lo: #ede5d6;
+  --color-line: #d9d0bf;
+  --color-fog: #c3cad5;
+  --color-fog-mute: #93a0b3;
+  --color-orange: #ff5a26;
+  --color-orange-lo: #ec4713;
+  --color-sky: #3fa9d9;
+  --color-sky-deep: #13607f;
+  --color-balsa: #d9be8c;
+  --color-balsa-lo: #ecdfc4;
+  --color-alert: #a32a0c;
+  --color-alert-bg: #fbe3d9;
+  --color-ok: #14603f;
+  --color-ok-bg: #dcebdd;
+}
+
 @theme inline {
+  --font-sans: var(--ff-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--ff-display), var(--ff-sans), ui-sans-serif, sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, monospace;
+
+  /* shadcn/ui primitives in components/ui read these names. */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -43,316 +67,401 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.809 0.105 251.813);
-  --chart-2: oklch(0.623 0.214 259.815);
-  --chart-3: oklch(0.546 0.245 262.881);
-  --chart-4: oklch(0.488 0.243 264.376);
-  --chart-5: oklch(0.424 0.199 265.638);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.809 0.105 251.813);
-  --chart-2: oklch(0.623 0.214 259.815);
-  --chart-3: oklch(0.546 0.245 262.881);
-  --chart-4: oklch(0.488 0.243 264.376);
-  --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #f7f2e9;
+  --foreground: #0a1628;
+  --card: #fdfbf6;
+  --card-foreground: #0a1628;
+  --popover: #fdfbf6;
+  --popover-foreground: #0a1628;
+  --primary: #0a1628;
+  --primary-foreground: #f7f2e9;
+  --secondary: #ede5d6;
+  --secondary-foreground: #0a1628;
+  --muted: #ede5d6;
+  --muted-foreground: #596374;
+  --accent: #ede5d6;
+  --accent-foreground: #0a1628;
+  --destructive: #a32a0c;
+  --border: #d9d0bf;
+  --input: #a59c8b;
+  --ring: #13607f;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border;
   }
   html {
     @apply font-sans;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-paper text-ink text-base leading-relaxed;
+  }
+  ::selection {
+    background: var(--color-orange);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sky);
+    outline-offset: 3px;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* ── Layout ─────────────────────────────────────────────── */
+  .wrap {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .wrap {
+      padding-inline: 2.5rem;
+    }
+  }
+  .section {
+    padding-block: clamp(4.5rem, 9vw, 8.5rem);
+  }
+
+  /* ── Type scale ─────────────────────────────────────────── */
+  .display-xl,
+  .display-lg,
+  .display-md,
+  .display-sm {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .display-xl {
+    font-size: clamp(2.25rem, 10.6vw, 3.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+  @media (min-width: 40rem) {
+    .display-xl {
+      font-size: clamp(3.25rem, 7.6vw, 7rem);
+      line-height: 0.95;
+    }
+  }
+  .display-lg {
+    font-size: clamp(2.25rem, 5vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.042em;
+  }
+  .display-md {
+    font-size: clamp(1.75rem, 3vw, 2.625rem);
+    line-height: 1.08;
+    letter-spacing: -0.034em;
+  }
+  .display-sm {
+    font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+  }
+  .lede {
+    font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── Buttons ────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.375rem;
+    border-radius: 0.625rem;
+    border: 1.5px solid transparent;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (width >= 40rem) {
+    .btn {
+      white-space: nowrap;
+    }
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+  }
+  .btn-orange {
+    background: var(--color-orange);
+    color: var(--color-ink);
+  }
+  .btn-orange:hover:not(:disabled) {
+    background: #ff7446;
+  }
+  .btn-ink {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-ink:hover:not(:disabled) {
+    background: var(--color-ink-700);
+  }
+  .btn-line {
+    border-color: currentColor;
+  }
+  .btn-line:hover:not(:disabled) {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .on-ink .btn-line:hover:not(:disabled) {
+    background: var(--color-paper);
+    border-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .btn-danger {
+    background: var(--color-alert);
+    color: #fff;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: #84200a;
+  }
+  .btn svg {
+    flex: none;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn:hover svg.arrow {
+    transform: translateX(3px);
+  }
+  .btn:hover svg.arrow-out {
+    transform: translate(2px, -2px);
+  }
+
+  .tlink {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-sky);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 0.2s ease;
+  }
+  .tlink:hover {
+    text-decoration-color: var(--color-orange);
+  }
+
+  /* ── Forms ──────────────────────────────────────────────── */
+  .field-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .field-hint {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-ink-mute);
+  }
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6875rem 0.875rem;
+    border-radius: 0.625rem;
+    border: 1.5px solid #a59c8b;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 1rem;
+    line-height: 1.5;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .field::placeholder {
+    color: #6b7280;
+    opacity: 1;
+  }
+  .field:hover {
+    border-color: var(--color-ink-mute);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgb(63 169 217 / 0.45);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-alert);
+  }
+  select.field {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%230a1628' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+  }
+  .field-sm {
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  /* ── Surfaces ───────────────────────────────────────────── */
+  .sheet {
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: var(--color-paper-hi);
+  }
+
+  /* Drafting-paper grid. Only used behind an actual drawing. */
+  .grid-paper {
+    background-image:
+      linear-gradient(rgb(10 22 40 / 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(10 22 40 / 0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .grid-ink {
+    background-image:
+      linear-gradient(rgb(63 169 217 / 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(63 169 217 / 0.09) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* Dimension rule: a line with end ticks, like a drawing dimension. */
+  .dim-rule {
+    height: 9px;
+    border-inline: 1px solid currentColor;
+    background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.1875rem 0.5625rem;
+    border-radius: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* SVG annotation text */
+  .anno {
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 }
 
 /* ══════════════════════════════════════════════════════════════
-   Marketing site motion system
-   Used by the public homepage. Everything here degrades to a
-   static layout under prefers-reduced-motion (see bottom block).
+   Motion. Content is only ever hidden when scripting is on AND the
+   visitor has not asked for reduced motion, so the page is complete
+   without either.
    ══════════════════════════════════════════════════════════════ */
-
-/* ── Aurora: slow drifting colour fields behind the hero ────── */
-@keyframes aurora-a {
-  0%,
-  100% { transform: translate3d(0, 0, 0) scale(1); }
-  33%  { transform: translate3d(7%, -5%, 0) scale(1.15); }
-  66%  { transform: translate3d(-5%, 6%, 0) scale(0.92); }
-}
-@keyframes aurora-b {
-  0%,
-  100% { transform: translate3d(0, 0, 0) scale(1.05); }
-  40%  { transform: translate3d(-8%, 4%, 0) scale(0.9); }
-  70%  { transform: translate3d(5%, -6%, 0) scale(1.18); }
-}
-@keyframes aurora-c {
-  0%,
-  100% { transform: translate3d(0, 0, 0) scale(0.95); }
-  50%  { transform: translate3d(4%, 7%, 0) scale(1.2); }
-}
-
-.aurora {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-.aurora-blob {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(80px);
-  will-change: transform;
-}
-.aurora-blob--a {
-  width: 44rem;
-  height: 44rem;
-  top: -16rem;
-  left: -10rem;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.24), transparent 68%);
-  animation: aurora-a 26s ease-in-out infinite;
-}
-.aurora-blob--b {
-  width: 38rem;
-  height: 38rem;
-  top: -8rem;
-  right: -12rem;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.2), transparent 68%);
-  animation: aurora-b 32s ease-in-out infinite;
-}
-.aurora-blob--c {
-  width: 34rem;
-  height: 34rem;
-  top: 14rem;
-  left: 38%;
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.16), transparent 70%);
-  animation: aurora-c 38s ease-in-out infinite;
-}
-
-/* ── Fine grid texture, masked so it fades out downward ─────── */
-.grid-fade {
-  background-image:
-    linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 78%);
-}
-
-/* ── Scroll reveal (driven by IntersectionObserver) ─────────── */
-.reveal {
-  opacity: 0;
-  transform: translateY(20px);
-  transition:
-    opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.reveal.is-visible {
-  opacity: 1;
-  transform: none;
-}
-
-/* ── Hero headline: staggered word rise on load ─────────────── */
-@keyframes rise-in {
-  from { opacity: 0; transform: translateY(0.5em); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-/* Note: deliberately sets no `display` — callers keep their own layout
-   (block headline spans, the flex CTA row, block paragraphs). */
-.rise {
-  opacity: 0;
-  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* ── Gradient ink for the accent line of the headline ─────────
-   background-clip:text clips to the line box, so descenders (g, p)
-   get sheared off at tight line-heights. The padding extends the
-   clip box below the baseline; the matching negative margin keeps
-   the visual spacing unchanged. */
-.ink-gradient {
-  background: linear-gradient(100deg, #3b82f6 0%, #6366f1 42%, #22d3ee 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-bottom: 0.14em;
-  margin-bottom: -0.14em;
-}
-
-/* ── Floating glider ────────────────────────────────────────── */
-/* Gentle bob only — the glider's heading is set by its own rotate()
-   transform so it stays aligned with the flight path. */
-@keyframes float-drift {
-  0%,
-  100% { transform: translateY(0); }
-  50%  { transform: translateY(-12px); }
-}
-.float-drift {
-  animation: float-drift 7s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* ── Flight path: dash that draws itself, then loops ────────── */
-@keyframes dash-flow {
-  to { stroke-dashoffset: -400; }
-}
-.flight-path {
-  stroke-dasharray: 5 9;
-  animation: dash-flow 14s linear infinite;
-}
-
-/* ── Marquee ────────────────────────────────────────────────── */
-@keyframes marquee-slide {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-.marquee-mask {
-  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-slide 38s linear infinite;
-}
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-
-/* ── Card hover lift ────────────────────────────────────────── */
-.lift {
-  transition:
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.35s ease;
-}
-.lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 44px -12px rgba(15, 23, 42, 0.14);
-}
-
-/* ── Live pulse dot ─────────────────────────────────────────── */
-@keyframes pulse-ring {
-  0%   { transform: scale(0.85); opacity: 0.7; }
-  70%  { transform: scale(2.2); opacity: 0; }
-  100% { transform: scale(2.2); opacity: 0; }
-}
-.pulse-ring::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: currentColor;
-  animation: pulse-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-/* ── Respect reduced-motion: keep the design, drop the motion ─ */
-@media (prefers-reduced-motion: reduce) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .rise {
-    opacity: 1 !important;
-    animation: none !important;
-  }
-  .aurora-blob,
-  .float-drift,
-  .flight-path,
-  .marquee-track,
-  .pulse-ring::before {
-    animation: none !important;
-  }
-  .lift:hover {
+  .reveal.is-visible {
+    opacity: 1;
     transform: none;
   }
+
+  /* A flight path draws itself by un-dashing the mask that covers it. */
+  .draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 2.4s cubic-bezier(0.4, 0, 0.2, 1) 0.25s forwards;
+  }
+  .reveal .draw {
+    animation-play-state: paused;
+  }
+  .reveal.is-visible .draw {
+    animation-play-state: running;
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .late {
+    opacity: 0;
+    animation: late 0.8s ease 1.5s forwards;
+  }
+  @keyframes late {
+    to {
+      opacity: 1;
+    }
+  }
+
+  .live-dot {
+    animation: live-dot 2s ease-in-out infinite;
+  }
+  @keyframes live-dot {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  .skeleton {
+    animation: live-dot 1.6s ease-in-out infinite;
+  }
+
+  details[open] > .answer {
+    animation: answer 0.3s ease;
+  }
+  @keyframes answer {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
 }
-/* ── Donate button: brand ink gradient + hover sheen ────────── */
-.donate-btn {
-  background: linear-gradient(100deg, #3b82f6 0%, #6366f1 55%, #0ea5e9 100%);
-  background-size: 160% 100%;
-  background-position: 0% 50%;
-  transition-property: transform, box-shadow, background-position;
-}
-.donate-btn:hover {
-  background-position: 100% 50%;
-}
-.donate-btn::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-}
-.donate-btn:hover::after {
-  transform: translateX(120%);
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .donate-btn::after {
-    display: none;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

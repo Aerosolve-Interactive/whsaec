@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 interface RevealProps {
   children: ReactNode
@@ -11,33 +11,23 @@ interface RevealProps {
 
 /**
  * Fades and lifts its children into place the first time they scroll into
- * view. The motion itself lives in `.reveal` / `.reveal.is-visible` in
- * globals.css, which already no-ops under prefers-reduced-motion.
+ * view. The motion lives in `.reveal` in globals.css, which only hides content
+ * when scripting is on and reduced motion is off.
  */
 export default function Reveal({ children, delay = 0, className = '' }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
-
-    // If the browser can't observe, just show the content.
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true)
-      return
-    }
-
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true)
-          observer.disconnect()
-        }
+        if (!entry.isIntersecting) return
+        el.classList.add('is-visible')
+        observer.disconnect()
       },
-      { threshold: 0.15, rootMargin: '0px 0px -60px 0px' },
+      { rootMargin: '0px 0px -8% 0px' },
     )
-
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -45,7 +35,7 @@ export default function Reveal({ children, delay = 0, className = '' }: RevealPr
   return (
     <div
       ref={ref}
-      className={`reveal ${visible ? 'is-visible' : ''} ${className}`.trim()}
+      className={`reveal ${className}`.trim()}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}

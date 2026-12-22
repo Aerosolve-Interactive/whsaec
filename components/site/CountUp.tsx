@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 interface CountUpProps {
   value: number
@@ -10,68 +10,49 @@ interface CountUpProps {
 }
 
 /**
- * Counts from 0 up to `value` the first time it scrolls into view, using an
- * ease-out curve so the number decelerates as it lands. Falls straight to the
- * final value for anyone who prefers reduced motion.
+ * Renders the real number on the server, so it is right before (and without)
+ * any script. If it is still below the fold when the page loads, it counts up
+ * over the last stretch as it scrolls into view. It never starts from 0, so a
+ * screenshot or a crawler can't catch a misleading figure.
  */
-export default function CountUp({
-  value,
-  suffix = '',
-  decimals = 0,
-  durationMs = 1600,
-}: CountUpProps) {
+export default function CountUp({ value, suffix = '', decimals = 0, durationMs = 1100 }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null)
-  const started = useRef(false)
-  const [display, setDisplay] = useState(0)
 
   useEffect(() => {
     const el = ref.current
-    if (!el) return
+    if (!el || value === 0) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (el.getBoundingClientRect().top < window.innerHeight) return
 
-    if (typeof IntersectionObserver === 'undefined') {
-      setDisplay(value)
-      return
+    const show = (n: number) => {
+      el.textContent = n.toFixed(decimals) + suffix
     }
-
+    const from = value * 0.7
     let frame = 0
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting || started.current) return
-        started.current = true
-        observer.disconnect()
 
-        const reduced =
-          typeof window !== 'undefined' &&
-          window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-        if (reduced || value === 0) {
-          setDisplay(value)
-          return
-        }
-
-        const start = performance.now()
-        const tick = (t: number) => {
-          const progress = Math.min(1, (t - start) / durationMs)
-          const eased = 1 - Math.pow(1 - progress, 3)
-          setDisplay(value * eased)
-          if (progress < 1) frame = requestAnimationFrame(tick)
-          else setDisplay(value)
-        }
-        frame = requestAnimationFrame(tick)
-      },
-      { threshold: 0.4 },
-    )
-
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      const start = performance.now()
+      const tick = (t: number) => {
+        const progress = Math.min(1, Math.max(0, (t - start) / durationMs))
+        show(from + (value - from) * (1 - Math.pow(1 - progress, 3)))
+        if (progress < 1) frame = requestAnimationFrame(tick)
+      }
+      frame = requestAnimationFrame(tick)
+    })
     observer.observe(el)
+
     return () => {
       observer.disconnect()
-      if (frame) cancelAnimationFrame(frame)
+      cancelAnimationFrame(frame)
+      show(value)
     }
-  }, [value, durationMs])
+  }, [value, suffix, decimals, durationMs])
 
   return (
     <span ref={ref} className="tabular-nums">
-      {display.toFixed(decimals)}
+      {value.toFixed(decimals)}
       {suffix}
     </span>
   )
