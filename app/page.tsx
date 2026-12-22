@@ -1,464 +1,140 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { ArrowRight } from 'lucide-react'
 import SiteNav from '@/components/site/SiteNav'
-import Reveal from '@/components/site/Reveal'
-import CountUp from '@/components/site/CountUp'
+import SiteFooter from '@/components/site/SiteFooter'
 import DonateButton from '@/components/site/DonateButton'
+import { FeaturedProject, FeaturedProjectSkeleton } from '@/components/site/FeaturedProject'
+import { ImpactStrip, ImpactStripSkeleton } from '@/components/site/ImpactStrip'
 
-const projectsList = [
+const steps = [
   {
-    title: 'Glider Build & Donate',
-    description:
-      'Members design, build, and donate handcrafted gliders to children in the community — combining aerospace engineering with meaningful service.',
-    status: 'Ongoing',
-    partner: 'TBD',
-  },
-]
-
-const marqueeItems = [
-  'Aerodynamics',
-  'Glider Design',
-  'Center of Gravity',
-  'Lift & Drag',
-  'Rapid Prototyping',
-  'Flight Testing',
-  'CAD Modeling',
-  'Iterative Design',
-  'Materials & Structures',
-  'Community Service',
-  'Team Engineering',
-  'Hands-On STEM',
-]
-
-const pillars = [
-  {
-    step: '01',
     title: 'Learn',
-    body: 'Members work through real aerospace fundamentals — lift, drag, stability, and structures — not worksheets.',
+    body: 'We meet through the school year and work on lift, drag, balance, and reading technical drawings.',
   },
   {
-    step: '02',
     title: 'Build',
-    body: 'Every concept turns into something physical. Members prototype, test, measure, and redesign until it flies.',
+    body: 'We plan two long build sessions each semester, 7 to 10 hours apiece. We test what we make and redo it until it flies.',
   },
   {
-    step: '03',
-    title: 'Donate',
-    body: 'Finished builds go to kids who rarely get hands-on STEM. The engineering is the means; the impact is the point.',
+    title: 'Give',
+    body: 'What we finish goes to kids and community groups. Then we pick the next thing to build.',
   },
 ]
 
-export default async function Home() {
-  const supabase = await createClient()
+const people = [
+  {
+    who: 'Students',
+    what: 'Come to a meeting and build something. You earn volunteer hours, and an officer checks every one.',
+    link: 'Join AeroServe',
+    href: '/contact#student',
+  },
+  {
+    who: 'Schools and nonprofits',
+    what: 'Tell us who your kids are and how many. We will write back within a few days to plan it with you.',
+    link: 'Ask for kits',
+    href: '/contact#partner',
+  },
+  {
+    who: 'Donors',
+    what: 'Read what a gift pays for before you give one.',
+    link: 'See what gifts buy',
+    href: '/donate',
+  },
+]
 
-  // Impact numbers come from a SECURITY DEFINER function rather than reading
-  // volunteer_hours directly. That table is not readable by anonymous visitors
-  // -- and shouldn't be, since its rows carry member ids and descriptions -- so
-  // a direct query rendered 0 for every logged-out visitor. The function
-  // returns only the aggregates.
-  let totalVerifiedHours = 0
-  let totalProjects = 0
-
-  const { data: impact, error: impactError } = await supabase
-    .rpc('public_impact_stats')
-    .single<{ verified_hours: number; project_count: number }>()
-
-  if (!impactError && impact) {
-    totalVerifiedHours = Number(impact.verified_hours) || 0
-    totalProjects = Number(impact.project_count) || 0
-  } else {
-    // Fallback until the migration is applied: projects are publicly readable,
-    // hours are not, so hours shows 0 rather than the page erroring.
-    const [hoursRes, projectsRes] = await Promise.all([
-      supabase.from('volunteer_hours').select('hours').eq('verified', true),
-      supabase.from('projects').select('id'),
-    ])
-    totalVerifiedHours = (hoursRes.data ?? []).reduce((sum, h) => sum + Number(h.hours), 0)
-    totalProjects = projectsRes.data?.length ?? 0
-  }
-
-  const stats = [
-    { value: totalProjects, suffix: '', decimals: 0, label: 'Projects Launched' },
-    { value: 40, suffix: '+', decimals: 0, label: 'Active Members' },
-    { value: 0, suffix: '', decimals: 0, label: 'Nonprofits Partnered' },
-    {
-      value: totalVerifiedHours,
-      suffix: '',
-      decimals: Number.isInteger(totalVerifiedHours) ? 0 : 1,
-      label: 'Volunteer Hours Logged',
-    },
-  ]
-
+export default function Home() {
   return (
-    <main className="min-h-screen overflow-x-hidden bg-white text-slate-900">
+    <>
       <SiteNav />
-
-      {/* ═══ HERO ═══════════════════════════════════════════════ */}
-      <section className="relative px-6 pt-40 pb-28">
-        {/* Animated colour field */}
-        <div className="aurora" aria-hidden="true">
-          <div className="aurora-blob aurora-blob--a" />
-          <div className="aurora-blob aurora-blob--b" />
-          <div className="aurora-blob aurora-blob--c" />
-        </div>
-        {/* Fine grid, masked to fade downward */}
-        <div className="grid-fade absolute inset-0" aria-hidden="true" />
-
-        {/* Decorative glider tracing a flight path */}
-        <div
-          className="pointer-events-none absolute right-[5%] top-44 hidden lg:block"
-          aria-hidden="true"
-        >
-          <svg width="300" height="220" viewBox="0 0 300 220" fill="none">
-            <path
-              className="flight-path"
-              d="M8 198C62 176 92 134 138 102c44-31 86-44 148-72"
-              stroke="#94a3b8"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              opacity="0.45"
-            />
-            {/* Glider drawn pointing along +x, then rotated -25° to match the
-                tangent of the flight path where it ends. */}
-            <g className="float-drift">
-              <g transform="translate(252 38) rotate(-25) scale(1.8)">
-                <path
-                  d="M20 0 L-14 -12 L-6 0 L-14 12 Z"
-                  fill="white"
-                  stroke="#0f172a"
-                  strokeWidth="1.7"
-                  strokeLinejoin="round"
-                />
-                <path d="M20 0 L-6 0" stroke="#0f172a" strokeWidth="1.2" strokeLinecap="round" />
-              </g>
-            </g>
-          </svg>
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-slate-900/[0.08] bg-white/70 px-4 py-1.5 text-xs text-slate-600 shadow-sm backdrop-blur-sm">
-            <span className="pulse-ring relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500 text-emerald-500" />
-            Student-led youth nonprofit · Frisco, TX
-          </div>
-
-          <h1 className="mt-8 text-[clamp(2.75rem,8vw,5.25rem)] font-semibold leading-[1.06] tracking-[-0.045em]">
-            <span className="rise block" style={{ animationDelay: '80ms' }}>
-              Engineering Service.
-            </span>
-            <span className="rise ink-gradient block" style={{ animationDelay: '220ms' }}>
-              Building Impact.
-            </span>
-          </h1>
-
-          <p
-            className="rise mx-auto mt-7 max-w-xl text-lg leading-relaxed text-slate-500"
-            style={{ animationDelay: '360ms' }}
-          >
-            We design, build, and donate to children. Starting with gliders for kids and growing
-            into a full community service program powered by aerospace and engineering.
-          </p>
-
-          <div
-            className="rise mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"
-            style={{ animationDelay: '480ms' }}
-          >
-            <Link
-              href="/projects"
-              className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-medium text-white transition-all duration-300 hover:bg-slate-700 hover:shadow-lg hover:shadow-slate-900/20"
-            >
-              View Our Projects
-              <svg
-                viewBox="0 0 12 12"
-                className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2.5 6h7M6.5 3l3 3-3 3"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </Link>
-            <Link
-              href="/contact"
-              className="rounded-full border border-slate-200 bg-white/60 px-6 py-3.5 text-sm font-medium text-slate-600 backdrop-blur-sm transition-all duration-300 hover:border-slate-400 hover:text-slate-900"
-            >
-              Partner With Us
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ STATS ══════════════════════════════════════════════ */}
-      <section className="relative px-6 pb-4">
-        <div className="mx-auto max-w-5xl">
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-slate-900/[0.07] bg-slate-900/[0.07] md:grid-cols-4">
-            {stats.map((stat, i) => (
-              <Reveal key={stat.label} delay={i * 90}>
-                <div className="h-full bg-white px-6 py-9 text-center">
-                  <div className="text-[2.5rem] font-semibold leading-none tracking-[-0.04em]">
-                    <CountUp value={stat.value} suffix={stat.suffix} decimals={stat.decimals} />
-                  </div>
-                  <div className="mt-2.5 text-xs uppercase tracking-[0.12em] text-slate-400">
-                    {stat.label}
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ MARQUEE ════════════════════════════════════════════ */}
-      <section className="py-14">
-        <div className="marquee-mask overflow-hidden">
-          <div className="marquee-track">
-            {[...marqueeItems, ...marqueeItems].map((item, i) => (
-              <span
-                key={i}
-                className="inline-flex shrink-0 items-center gap-3 px-7 text-sm text-slate-400"
-              >
-                <span className="h-1 w-1 rounded-full bg-slate-300" />
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ HOW IT WORKS ═══════════════════════════════════════ */}
-      <section className="px-6 py-20">
-        <div className="mx-auto max-w-5xl">
-          <Reveal>
-            <div className="max-w-2xl">
-              <p className="text-xs uppercase tracking-[0.18em] text-slate-400">How it works</p>
-              <h2 className="mt-3 text-[clamp(1.85rem,4vw,2.65rem)] font-semibold leading-tight tracking-[-0.035em]">
-                Three steps, start to finish.
-              </h2>
-            </div>
-          </Reveal>
-
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {pillars.map((pillar, i) => (
-              <Reveal key={pillar.step} delay={i * 110}>
-                <div className="lift group h-full rounded-3xl border border-slate-900/[0.07] bg-white p-7">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900/[0.04] text-[11px] font-medium tracking-wider text-slate-400 transition-colors duration-300 group-hover:bg-slate-900 group-hover:text-white">
-                    {pillar.step}
-                  </span>
-                  <h3 className="mt-5 text-lg font-semibold tracking-tight">{pillar.title}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-500">{pillar.body}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ PROJECTS ═══════════════════════════════════════════ */}
-      <section className="px-6 py-20">
-        <div className="mx-auto max-w-5xl">
-          <Reveal>
-            <div className="mb-12 flex items-end justify-between gap-6">
-              <div>
-                <p className="text-xs uppercase tracking-[0.18em] text-slate-400">Our work</p>
-                <h2 className="mt-3 text-[clamp(1.85rem,4vw,2.65rem)] font-semibold leading-tight tracking-[-0.035em]">
-                  Current Projects
-                </h2>
-              </div>
-              <Link
-                href="/projects"
-                className="group hidden shrink-0 items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-900 sm:inline-flex"
-              >
-                View all
-                <svg
-                  viewBox="0 0 12 12"
-                  className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2.5 6h7M6.5 3l3 3-3 3"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </Link>
-            </div>
-          </Reveal>
-
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {projectsList.map((project, i) => (
-              <Reveal key={project.title} delay={i * 110}>
-                <div className="lift h-full rounded-3xl border border-slate-900/[0.07] bg-white p-7">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    {project.status}
-                  </span>
-                  <h3 className="mt-5 text-lg font-semibold tracking-tight">{project.title}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-500">
-                    {project.description}
-                  </p>
-                  <p className="mt-5 border-t border-slate-900/[0.06] pt-4 text-xs text-slate-400">
-                    Partner: {project.partner}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-
-            <Reveal delay={projectsList.length * 110}>
-              <div className="flex h-full min-h-[15rem] flex-col items-start justify-center rounded-3xl border border-dashed border-slate-300 bg-slate-50/50 p-7">
-                <p className="text-sm font-medium text-slate-600">More in development</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  New builds are added each season as members finish design and testing.
-                </p>
-                <Link
-                  href="/contact"
-                  className="mt-5 text-sm font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-slate-900"
-                >
-                  Suggest a partner
-                </Link>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ MISSION ════════════════════════════════════════════ */}
-      <section className="px-6 py-20">
-        <div className="mx-auto max-w-5xl">
-          <Reveal>
-            <div className="relative overflow-hidden rounded-[2rem] border border-slate-900/[0.07] px-8 py-20 text-center md:px-16">
-              <div
-                className="absolute inset-0 bg-gradient-to-br from-blue-50 via-indigo-50/60 to-cyan-50"
-                aria-hidden="true"
-              />
-              <div className="relative z-10">
-                <p className="text-xs uppercase tracking-[0.18em] text-slate-400">Our mission</p>
-                <blockquote className="mx-auto mt-7 max-w-2xl text-[clamp(1.35rem,3vw,1.95rem)] font-medium leading-[1.45] tracking-[-0.02em] text-slate-800">
-                  To develop the next generation of community leaders by combining engineering
-                  thinking with meaningful service to those who need it most.
-                </blockquote>
-                <Link
-                  href="/curriculum"
-                  className="group mt-10 inline-flex items-center gap-2 rounded-full border border-slate-900/15 bg-white/70 px-6 py-3 text-sm font-medium text-slate-700 backdrop-blur-sm transition-all duration-300 hover:border-slate-900/40 hover:text-slate-900"
-                >
-                  See what we teach
-                  <svg
-                    viewBox="0 0 12 12"
-                    className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M2.5 6h7M6.5 3l3 3-3 3"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ═══ DONATE ═════════════════════════════════════════════ */}
-      <section className="px-6 py-12">
-        <div className="mx-auto max-w-5xl">
-          <Reveal>
-            <div className="relative overflow-hidden rounded-[2rem] bg-slate-900 px-8 py-14 text-white md:px-14">
-              <div className="aurora opacity-80" aria-hidden="true">
-                <div className="aurora-blob aurora-blob--a" />
-                <div className="aurora-blob aurora-blob--b" />
-              </div>
-              <div className="relative z-10 flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-                <div className="max-w-xl">
-                  <p className="text-xs uppercase tracking-[0.18em] text-indigo-200/80">Support the mission</p>
-                  <h2 className="mt-3 text-[clamp(1.6rem,3.5vw,2.25rem)] font-semibold leading-tight tracking-[-0.03em]">
-                    Fund STEM kits for kids who love engineering.
-                  </h2>
-                  <p className="mt-3 leading-relaxed text-slate-300">
-                    Every gift buys build materials for gliders and kits that go straight to children
-                    in our community.
-                  </p>
-                  <Link
-                    href="/donate"
-                    className="mt-4 inline-block text-sm text-slate-300 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
-                  >
-                    See where your gift goes
-                  </Link>
-                </div>
-                <DonateButton className="shrink-0" />
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ═══ CTA ════════════════════════════════════════════════ */}
-      <section className="px-6 py-24">
-        <Reveal>
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-[clamp(1.85rem,4vw,2.65rem)] font-semibold leading-tight tracking-[-0.035em]">
-              Ready to make an impact?
-            </h2>
-            <p className="mx-auto mt-4 max-w-md leading-relaxed text-slate-500">
-              Whether you are a nonprofit looking for partners or a student ready to lead, we would
-              love to connect.
+      <main id="main">
+        {/* Hero: type and color only */}
+        <section className="on-sky bg-sky-field">
+          <div className="wrap flex flex-col items-center justify-center py-14 text-center md:py-20 lg:min-h-[min(82dvh,52rem)]">
+            {/* Two lines, or four on a phone, always broken between phrases. */}
+            <h1 className="shout-hero md:whitespace-nowrap">
+              <span className="block"><span className="max-md:block">Built by </span>students. </span>
+              <span className="block"><span className="max-md:block">Flown </span>by kids.</span>
+            </h1>
+            <p className="lede mt-8 max-w-xl text-balance font-medium md:mt-10">
+              <span className="sm:block">We are students in Frisco, Texas. </span>
+              We build glider kits and give them to kids.
             </p>
-            <Link
-              href="/contact"
-              className="group mt-9 inline-flex items-center gap-2 rounded-full bg-slate-900 px-8 py-4 text-sm font-medium text-white transition-all duration-300 hover:bg-slate-700 hover:shadow-lg hover:shadow-slate-900/20"
-            >
-              Get in Touch
-              <svg
-                viewBox="0 0 12 12"
-                className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2.5 6h7M6.5 3l3 3-3 3"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </Link>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+              <DonateButton />
+              <Link href="/contact" className="tlink inline-flex min-h-11 items-center">Join or partner</Link>
+            </div>
           </div>
-        </Reveal>
-      </section>
+        </section>
 
-      {/* ═══ FOOTER ═════════════════════════════════════════════ */}
-      <footer className="border-t border-slate-900/[0.07] px-6 py-12">
-        <div className="mx-auto max-w-5xl">
-          <div className="flex flex-col items-center justify-between gap-5 text-sm text-slate-400 md:flex-row">
-            <div className="flex items-center gap-2.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.svg" alt="" className="h-6 w-6" />
-              <span>© 2026 AeroServe Youth Program. All rights reserved.</span>
-            </div>
-            <div className="flex gap-6">
-              <Link href="/projects" className="transition-colors hover:text-slate-700">Projects</Link>
-              <Link href="/curriculum" className="transition-colors hover:text-slate-700">Curriculum</Link>
-              <Link href="/contact" className="transition-colors hover:text-slate-700">Contact</Link>
-              <Link href="/donate" className="transition-colors hover:text-slate-700">Donate</Link>
-              <Link href="/login" className="transition-colors hover:text-slate-700">Portal</Link>
+        <Suspense fallback={<ImpactStripSkeleton />}>
+          <ImpactStrip />
+        </Suspense>
+
+        {/* Current project */}
+        <section aria-labelledby="project">
+          <Suspense fallback={<FeaturedProjectSkeleton />}>
+            <FeaturedProject />
+          </Suspense>
+        </section>
+
+        {/* How it works. Keeps the #mission anchor that is already linked to. */}
+        <section id="mission" className="section -scroll-mt-8 bg-paper-lo">
+          <div className="wrap">
+            <h2 className="title-lg max-w-3xl">
+              AeroServe was started by students at Wakeland High School, and students run it.
+            </h2>
+            <ol className="mt-10 grid gap-x-10 gap-y-12 md:mt-16 md:grid-cols-3">
+              {steps.map((step) => (
+                <li key={step.title}>
+                  <h3 className="shout-xl md:text-[clamp(4rem,9.4vw,9rem)]">{step.title}</h3>
+                  <p className="mt-5 max-w-sm text-lg leading-normal">{step.body}</p>
+                </li>
+              ))}
+            </ol>
+            <Link href="/curriculum" className="tlink mt-10 inline-flex min-h-11 items-center text-lg">See the full curriculum</Link>
+          </div>
+        </section>
+
+        {/* Donate: the one dark block */}
+        <section className="on-dark section bg-ink text-white">
+          <div className="wrap">
+            <h2 className="shout-xl">
+              <span className="block">You buy the balsa.</span> <span className="block text-sky-field">We do the rest.</span>
+            </h2>
+            <div className="mt-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-8 md:mt-16">
+              <p className="lede max-w-xl">
+                Gifts pay for balsa, foam board, glue, weights, and tools. We turn them into kits and
+                give the kits away.
+              </p>
+              <DonateButton />
             </div>
           </div>
-          <p className="mt-7 border-t border-slate-900/[0.05] pt-6 text-center text-xs text-slate-400 md:text-left">
-            Founded at Wakeland High School · Frisco, Texas
-          </p>
-        </div>
-      </footer>
-    </main>
+        </section>
+
+        {/* Join or partner */}
+        <section className="wrap section">
+          <h2 className="shout-lg">Come build with us.</h2>
+          <ul className="mt-10 md:mt-14">
+            {people.map((p) => (
+              <li key={p.who} className="border-t-[3px] border-ink last:border-b-[3px]">
+                <Link
+                  href={p.href}
+                  className="group grid gap-x-12 gap-y-3 py-7 transition-colors hover:bg-sky-field md:px-5 md:py-9 lg:grid-cols-[1.1fr_1fr_15rem] lg:items-center focus-visible:bg-sky-field"
+                >
+                  <h3 className="shout-md">{p.who}</h3>
+                  <p className="text-lg leading-normal">{p.what}</p>
+                  <span className="flex items-center gap-2.5 text-lg font-semibold underline decoration-1 underline-offset-4 lg:justify-self-end">
+                    {p.link}
+                    <ArrowRight size={20} aria-hidden="true" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
   )
 }

@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { Avatar, LoadingRows, PageHead, Panel } from '@/components/portal/ui'
+import { useConfirm } from '@/components/portal/useConfirm'
 
 interface Member {
   id: string
@@ -17,6 +19,7 @@ export default function AdminMembersPage() {
   const supabase = createClient()
   const [members, setMembers] = useState<Member[]>([])
   const [loading, setLoading] = useState(true)
+  const { confirm, dialog } = useConfirm()
 
   useEffect(() => {
     async function load() {
@@ -36,57 +39,62 @@ export default function AdminMembersPage() {
   }
 
   async function deleteMember(id: string) {
-    if (!confirm('Delete this member? This cannot be undone.')) return
+    if (!(await confirm({
+      title: 'Delete this member?',
+      body: 'This cannot be undone.',
+      action: 'Delete member',
+      danger: true,
+    }))) return
     await supabase.from('profiles').delete().eq('id', id)
     setMembers(prev => prev.filter(m => m.id !== id))
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Members</h1>
-        <p className="text-gray-400 text-sm mt-1">{members.length} total members.</p>
-      </div>
+    <div className="space-y-6">
+      {dialog}
+      <PageHead title="Members">
+        {loading ? 'Loading...' : `${members.length} total members`}
+      </PageHead>
 
-      <div className="bg-white border border-gray-100 rounded-2xl p-6">
+      <Panel>
         {loading ? (
-          <p className="text-sm text-gray-400 text-center py-8">Loading...</p>
+          <LoadingRows />
         ) : (
-          <div className="space-y-3">
+          <ul>
             {members.map((member) => (
-              <div key={member.id} className="flex items-center justify-between py-3 border-b border-gray-50 last:border-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-gray-900 text-white flex items-center justify-center text-xs font-medium shrink-0">
-                    {member.full_name?.charAt(0).toUpperCase()}
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">{member.full_name}</p>
-                    <p className="text-xs text-gray-400">{member.email}</p>
+              <li key={member.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line py-4 first:pt-0 last:border-0 last:pb-0">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar name={member.full_name} />
+                  <div className="min-w-0">
+                    <p className="font-semibold leading-snug">{member.full_name}</p>
+                    <p className="text-[0.9375rem] text-ink-soft [overflow-wrap:anywhere]">{member.email}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-between">
                   <select
                     value={member.role}
                     onChange={(e) => updateRole(member.id, e.target.value)}
-                    className="text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gray-400 transition-colors"
+                    aria-label={`Role for ${member.full_name}`}
+                    className="field field-sm w-36!"
                   >
-                    <option value="member">member</option>
-                    <option value="officer">officer</option>
-                    <option value="admin">admin</option>
+                    <option value="member">Member</option>
+                    <option value="officer">Officer</option>
+                    <option value="admin">Admin</option>
                   </select>
                   <button
+                    type="button"
                     onClick={() => deleteMember(member.id)}
-                    className="text-xs text-gray-300 hover:text-red-500 transition-colors"
+                    aria-label={`Delete ${member.full_name}`}
+                    className="min-h-11 rounded px-3 font-medium text-alert hover:bg-alert-bg"
                   >
                     Delete
                   </button>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
+      </Panel>
     </div>
   )
 }
-

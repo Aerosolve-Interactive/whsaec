@@ -1,30 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Archivo, Instrument_Sans } from "next/font/google";
+import { OG_IMAGE } from "@/lib/meta";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
-import { cn } from "@/lib/utils";
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--ff-sans" });
+const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--ff-display" });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const SITE_URL = "https://aeroserveprogram.com";
-const SITE_NAME = "AeroServe Youth Program";
+const SITE_TITLE = `${SITE_NAME} | Built by students. Flown by kids.`;
 const SITE_DESCRIPTION =
-  "A student-led nonprofit that designs, builds, and donates aerospace engineering projects to kids — turning STEM skills into community impact.";
+  "We are students in Frisco, Texas. We build glider kits and give them to kids, who put them together and fly them.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Engineering Service, Building Impact`,
-    template: `%s — ${SITE_NAME}`,
+    default: SITE_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
@@ -45,14 +36,16 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Engineering Service, Building Impact`,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     locale: "en_US",
+    images: OG_IMAGE,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Engineering Service, Building Impact`,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    images: OG_IMAGE,
   },
   robots: {
     index: true,
@@ -67,7 +60,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#0ea5e9",
   width: "device-width",
   initialScale: 1,
 };
@@ -78,12 +71,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("font-sans", inter.variable)}>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
-      </body>
+    <html
+      lang="en"
+      className={`${sans.variable} ${display.variable}`}
+      data-scroll-behavior="smooth"
+    >
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
