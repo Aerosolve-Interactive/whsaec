@@ -4,6 +4,7 @@ import Cover from '@/components/site/Cover'
 import SiteFooter from '@/components/site/SiteFooter'
 import { pageMeta } from '@/lib/meta'
 import { CONTACT_FORM_URL } from '@/lib/site'
+import ContactForm from './ContactForm'
 import ContactGuide from './ContactGuide'
 
 export const revalidate = 86400
@@ -36,13 +37,7 @@ export default function ContactPage() {
                 Open the form in a new tab
               </a>
             </div>
-            <iframe
-              src={`${CONTACT_FORM_URL}?embedded=true`}
-              title="AeroServe contact form (Google Forms)"
-              className="mt-5 block h-[1180px] w-full rounded border border-line bg-white"
-            >
-              Loading...
-            </iframe>
+            <ContactForm />
             <p className="caption">
               This is a Google Form titled WHSAEC Contact, our club&rsquo;s other name. You are in the right place.
             </p>

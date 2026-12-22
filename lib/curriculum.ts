@@ -2,6 +2,7 @@
 // conflicting start dates (March 2025 and May 2026) that need confirming first.
 export const stages = [
   {
+    id: 'start',
     season: 'The start',
     months: null,
     title: 'Founding quarter',
@@ -20,6 +21,7 @@ export const stages = [
     ],
   },
   {
+    id: 'summer',
     season: 'Summer',
     months: 'Jun to Aug',
     title: 'Summer build',
@@ -39,6 +41,7 @@ export const stages = [
     ],
   },
   {
+    id: 'fall',
     season: 'Fall',
     months: 'Aug to Dec',
     title: 'Engineering and leadership',
@@ -71,6 +74,7 @@ export const stages = [
     ],
   },
   {
+    id: 'spring',
     season: 'Spring',
     months: 'Jan to May',
     title: 'Advanced builds and execution',
