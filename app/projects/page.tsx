@@ -1,130 +1,139 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import SiteNav from '@/components/site/SiteNav'
+import SiteFooter from '@/components/site/SiteFooter'
+import DonateButton from '@/components/site/DonateButton'
+import OrthoSheet from '@/components/drawings/OrthoSheet'
+import { pageMeta } from '@/lib/meta'
 
-const projects = [
+export const revalidate = 86400
+
+export const metadata: Metadata = pageMeta({
+  title: 'Projects',
+  path: '/projects',
+  description:
+    'Glider Build & Donate: AeroServe members in Frisco, TX design, build, and donate glider kits that kids assemble, balance, and fly themselves.',
+})
+
+const titleBlock = [
+  { label: 'Status', value: 'Ongoing' },
+  { label: 'Started', value: 'Spring 2025' },
+  { label: 'Built by', value: 'AeroServe student members' },
+  { label: 'Made for', value: 'Preteens, teens, and community partners' },
+]
+
+const chapters = [
   {
-    title: 'Glider Build & Donate',
-    status: 'Ongoing',
-    date: 'Spring 2025',
-    partner: 'TBD',
-    description: 'Members design, build, and donate handcrafted gliders to children in the community — combining aerospace engineering with meaningful service.',
-    impact: 'Our first project as a club. Members learn basic aerodynamics, hands-on fabrication, and the value of giving back.',
-    tags: ['Aerospace', 'Build', 'Donation'],
+    title: 'What members build',
+    body: [
+      'A catapult glider, from drawing to finished kit. Members cut the wing, tail, and fuselage, add nose weight, and fly it until the glide is flat and straight.',
+      'This was our first project as a club. It teaches basic aerodynamics and hands-on fabrication, and it ends with giving the thing away.',
+    ],
+  },
+  {
+    title: 'What kids do',
+    body: [
+      'A kit arrives with the last steps still to do. Kids assemble the glider, center the fin, customize it, and test-fly it.',
+      'If it dives, they move weight back. If it stalls, they add weight up front. That is flight testing, and it is theirs.',
+    ],
+  },
+  {
+    title: 'What happens next',
+    body: [
+      'We are looking for nonprofits, schools, and community groups in and around Frisco to receive kits or host a build day.',
+    ],
   },
 ]
 
 export default function ProjectsPage() {
   return (
-    <main className="min-h-screen bg-white text-gray-900">
-
+    <>
       <SiteNav />
-
-      {/* HEADER */}
-      <section className="pt-32 pb-16 px-6">
-        <div className="max-w-4xl mx-auto">
-          <Link href="/" className="text-sm text-gray-400 hover:text-gray-600 transition-colors mb-8 inline-block">
-            ← Back to Home
-          </Link>
-          <p className="text-sm text-gray-400 uppercase tracking-widest mb-3">Our Work</p>
-          <h1 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4">Projects</h1>
-          <p className="text-gray-500 max-w-xl leading-relaxed">
-            Every project we take on combines engineering skills with real community impact. 
-            This is where ideas become action.
+      <main id="main" className="overflow-x-clip">
+        <section className="wrap pb-14 pt-32 md:pb-20 md:pt-44">
+          <h1 className="display-xl">Projects</h1>
+          <p className="lede mt-6 max-w-xl text-ink-soft">
+            Each project starts as a drawing and ends in someone else&rsquo;s hands. Here is what is
+            on the workbench.
           </p>
-        </div>
-      </section>
+        </section>
 
-      {/* PROJECTS LIST */}
-      <section className="pb-24 px-6">
-        <div className="max-w-4xl mx-auto space-y-6">
-          {projects.map((project) => (
-            <div
-              key={project.title}
-              className="border border-gray-100 rounded-2xl p-8 hover:border-gray-300 transition-colors"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
-                <div>
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                      project.status === 'Ongoing'
-                        ? 'bg-green-50 text-green-700'
-                        : 'bg-gray-100 text-gray-500'
-                    }`}>
-                      {project.status}
-                    </span>
-                    <span className="text-xs text-gray-400">{project.date}</span>
-                  </div>
-                  <h2 className="text-xl font-semibold">{project.title}</h2>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-gray-400 mb-1">Partner</p>
-                  <p className="text-sm text-gray-600">{project.partner}</p>
-                </div>
+        {/* ── Glider Build & Donate ────────────────────────────── */}
+        <article className="wrap">
+          <div className="overflow-hidden rounded-[1.25rem] border-[1.5px] border-ink bg-paper-hi">
+            <div className="grid lg:grid-cols-[1.35fr_1fr]">
+              <div className="grid-paper border-b-[1.5px] border-ink p-4 md:p-10 lg:border-b-0 lg:border-r-[1.5px]">
+                <OrthoSheet className="mx-auto w-full max-w-[44rem]" />
               </div>
-
-              <p className="text-gray-500 leading-relaxed mb-4">{project.description}</p>
-
-              <div className="bg-gray-50 rounded-xl p-4 mb-6">
-                <p className="text-xs text-gray-400 uppercase tracking-widest mb-1">Impact</p>
-                <p className="text-sm text-gray-600 leading-relaxed">{project.impact}</p>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="text-xs bg-gray-100 text-gray-500 px-3 py-1 rounded-full"
-                  >
-                    {tag}
-                  </span>
-                ))}
+              {/* Title block, as on a real drawing sheet */}
+              <div className="flex flex-col">
+                <div className="flex-1 p-7 md:p-10">
+                  <p className="mono text-ink-soft">Fig. 01 / AS-2 glider</p>
+                  <h2 className="display-lg mt-4">Glider Build &amp; Donate</h2>
+                  <p className="lede mt-6 text-ink-soft">
+                    Members design, build, and donate handcrafted gliders to kids in the community.
+                  </p>
+                </div>
+                <dl>
+                  {titleBlock.map((row) => (
+                    <div key={row.label} className="grid grid-cols-[6.5rem_1fr] border-t-[1.5px] border-ink md:grid-cols-[8rem_1fr]">
+                      <dt className="mono border-r-[1.5px] border-ink px-4 py-4 text-ink-soft md:px-6">{row.label}</dt>
+                      <dd className="px-4 py-3.5 font-semibold leading-snug md:px-6">{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </div>
-          ))}
-        </div>
-
-        {/* EMPTY STATE for future projects */}
-        <div className="max-w-4xl mx-auto mt-6">
-          <div className="border border-dashed border-gray-200 rounded-2xl p-12 text-center">
-            <p className="text-gray-400 text-sm">More projects coming soon.</p>
-            <p className="text-gray-300 text-xs mt-1">Check back as the club grows.</p>
           </div>
-        </div>
-      </section>
 
-      {/* CTA */}
-      <section className="py-16 px-6 bg-gray-50">
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-2xl font-semibold tracking-tight mb-3">Want to partner on a project?</h2>
-          <p className="text-gray-500 text-sm mb-6">
-            We're always looking for nonprofits and community organizations to work with.
-          </p>
-          <Link
-            href="/contact"
-            className="inline-block bg-gray-900 text-white px-6 py-3 rounded-full text-sm font-medium hover:bg-gray-700 transition-colors"
-          >
-            Get in Touch
-          </Link>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="border-t border-gray-100 py-10 px-6">
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-400">
-          <span>© 2026 AeroServe Youth Program. All rights reserved.</span>
-          <div className="flex gap-6">
-            <Link href="/projects" className="hover:text-gray-600 transition-colors">Projects</Link>
-            <Link href="/curriculum" className="hover:text-gray-600 transition-colors">Curriculum</Link>
-            <Link href="/contact" className="hover:text-gray-600 transition-colors">Contact</Link>
-            <Link href="/donate" className="hover:text-gray-600 transition-colors">Donate</Link>
-            <Link href="/login" className="hover:text-gray-600 transition-colors">Portal</Link>
+          <div className="section grid gap-x-16 gap-y-12 lg:grid-cols-[1fr_1fr_0.8fr]">
+            {chapters.map((c) => (
+              <section key={c.title}>
+                <h3 className="display-md">{c.title}</h3>
+                {c.body.map((p) => (
+                  <p key={p} className="mt-4 text-ink-soft">{p}</p>
+                ))}
+                {c.title === 'What happens next' && (
+                  <Link href="/contact#partner" className="btn btn-ink mt-7">
+                    Request glider kits
+                    <ArrowRight className="arrow" size={18} aria-hidden="true" />
+                  </Link>
+                )}
+              </section>
+            ))}
           </div>
-        </div>
-      </footer>
+        </article>
 
-    </main>
+        {/* ── Next build ───────────────────────────────────────── */}
+        <section className="wrap pb-[clamp(4.5rem,9vw,8.5rem)]">
+          <div className="grid items-center gap-8 rounded-[1.25rem] border-2 border-dashed border-ink/35 p-7 md:grid-cols-[1fr_1.1fr] md:p-12">
+            <svg viewBox="0 0 420 200" className="w-full max-w-md text-ink/60" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="6 6" strokeLinejoin="round" aria-hidden="true">
+              <path d="M30 104H372C388 104 396 98 398 92 392 84 380 82 364 82H200L40 90Z" />
+              <path d="M44 90 34 44H64L92 87" />
+              <path d="M10 160H410M210 20V188" strokeDasharray="14 5 3 5" strokeWidth="1" />
+            </svg>
+            <div>
+              <h2 className="display-md">The next build is in development.</h2>
+              <p className="mt-4 max-w-lg text-ink-soft">
+                New builds are added as members finish design and testing. We will post it here when
+                it flies. If your organization has a need we could build for, tell us.
+              </p>
+              <Link href="/contact#partner" className="tlink mt-5 inline-flex min-h-11 items-center">
+                Suggest a project
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="on-ink bg-ink text-paper">
+          <div className="wrap flex flex-col gap-8 py-20 md:flex-row md:items-center md:justify-between md:py-28">
+            <h2 className="display-lg max-w-2xl">Help build the next batch of kits.</h2>
+            <DonateButton className="self-start md:self-auto" />
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
   )
 }
-
-
-

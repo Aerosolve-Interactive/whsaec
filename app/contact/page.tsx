@@ -1,83 +1,67 @@
-import Link from 'next/link'
+import type { Metadata } from 'next'
 import SiteNav from '@/components/site/SiteNav'
+import SiteFooter from '@/components/site/SiteFooter'
+import { pageMeta } from '@/lib/meta'
+import { CONTACT_FORM_URL } from '@/lib/site'
+import ContactGuide from './ContactGuide'
+
+export const revalidate = 86400
+
+export const metadata: Metadata = pageMeta({
+  title: 'Contact',
+  path: '/contact',
+  description:
+    'Join AeroServe, request glider kits for your school or nonprofit, or ask a question. Student-run in Frisco, TX. We reply within a few days.',
+})
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen bg-white text-gray-900">
-
+    <>
       <SiteNav />
+      <main id="main" className="overflow-x-clip">
+        <section className="wrap pb-20 pt-28 md:pb-28 md:pt-40">
+          <h1 className="display-xl">Tell us what you need.</h1>
 
-      {/* HEADER */}
-      <section className="pt-32 pb-16 px-6">
-        <div className="max-w-4xl mx-auto">
-          <Link href="/" className="text-sm text-gray-400 hover:text-gray-600 transition-colors mb-8 inline-block">
-            Back to Home
-          </Link>
-          <p className="text-sm text-gray-400 uppercase tracking-widest mb-3">Reach Out</p>
-          <h1 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4">Contact</h1>
-          <p className="text-gray-500 max-w-xl leading-relaxed">
-            Want to partner with us, ask a question, or learn more about the club? Fill out the form below and we will get back to you.
-          </p>
-        </div>
-      </section>
+          <div className="mt-12 grid gap-12 md:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <ContactGuide />
+              <dl className="mt-10 grid gap-6 border-t border-line pt-8 sm:grid-cols-2">
+                <div>
+                  <dt className="font-semibold">When we reply</dt>
+                  <dd className="text-ink-soft">Within a few days. We check regularly.</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold">Where we are</dt>
+                  <dd className="text-ink-soft">Wakeland High School, Frisco, TX</dd>
+                </div>
+              </dl>
+            </div>
 
-      {/* INFO CARDS */}
-      <section className="pb-16 px-6">
-        <div className="max-w-4xl mx-auto grid md:grid-cols-3 gap-4">
-          <div className="bg-gray-50 rounded-2xl p-6">
-            <p className="text-xs text-gray-400 uppercase tracking-widest mb-2">School</p>
-            <p className="font-medium text-sm">Wakeland High School</p>
-            <p className="text-sm text-gray-400">Frisco, TX</p>
+            <section id="form" aria-labelledby="form-title" className="scroll-mt-24">
+              <div className="overflow-hidden rounded-[1.25rem] border-[1.5px] border-ink bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b-[1.5px] border-ink bg-paper-hi px-5 py-4 md:px-7">
+                  <h2 id="form-title" className="display-sm">Send a message</h2>
+                  <a href={CONTACT_FORM_URL} target="_blank" rel="noopener noreferrer" className="tlink inline-flex min-h-11 items-center text-[0.9375rem]">
+                    Open in a new tab
+                  </a>
+                </div>
+                <iframe
+                  src={`${CONTACT_FORM_URL}?embedded=true`}
+                  title="AeroServe contact form (Google Forms)"
+                  className="block h-[1180px] w-full bg-white"
+                >
+                  Loading...
+                </iframe>
+              </div>
+              <p className="mt-4 text-sm text-ink-soft">
+                The form is hosted by Google Forms and titled WHSAEC Contact, our club&rsquo;s other
+                name. You are in the right place.
+              </p>
+            </section>
           </div>
-          <div className="bg-gray-50 rounded-2xl p-6">
-            <p className="text-xs text-gray-400 uppercase tracking-widest mb-2">Response Time</p>
-            <p className="font-medium text-sm">Within a few days</p>
-            <p className="text-sm text-gray-400">We check regularly</p>
-          </div>
-          <div className="bg-gray-50 rounded-2xl p-6">
-            <p className="text-xs text-gray-400 uppercase tracking-widest mb-2">Looking For</p>
-            <p className="font-medium text-sm">Nonprofit Partners</p>
-            <p className="text-sm text-gray-400">Community Orgs</p>
-            <p className="text-sm text-gray-400">Club Members</p>
-          </div>
-        </div>
-      </section>
-
-      {/* FORM */}
-      <section className="pb-24 px-6">
-        <div className="max-w-2xl mx-auto">
-          <div className="border border-gray-100 rounded-2xl overflow-hidden">
-            <iframe
-              src="https://docs.google.com/forms/d/e/1FAIpQLSdw8P4HEc9xItM8cD1UwScLFz_bihSeLWqKRn0y0Eh2DnjC_w/viewform?embedded=true"
-              width="100%"
-              height="900"
-              frameBorder="0"
-              marginHeight={0}
-              marginWidth={0}
-            >
-              Loading...
-            </iframe>
-          </div>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="border-t border-gray-100 py-10 px-6">
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-400">
-          <span>© 2026 AeroServe Youth Program. All rights reserved.</span>
-          <div className="flex gap-6">
-            <Link href="/projects" className="hover:text-gray-600 transition-colors">Projects</Link>
-            <Link href="/curriculum" className="hover:text-gray-600 transition-colors">Curriculum</Link>
-            <Link href="/contact" className="hover:text-gray-600 transition-colors">Contact</Link>
-            <Link href="/donate" className="hover:text-gray-600 transition-colors">Donate</Link>
-            <Link href="/login" className="hover:text-gray-600 transition-colors">Portal</Link>
-          </div>
-        </div>
-      </footer>
-
-    </main>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
   )
 }
-
-
-
