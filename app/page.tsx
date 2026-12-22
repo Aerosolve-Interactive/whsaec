@@ -7,7 +7,6 @@ import SiteNav from '@/components/site/SiteNav'
 import SiteFooter from '@/components/site/SiteFooter'
 import DonateButton from '@/components/site/DonateButton'
 import FlightArc from '@/components/site/FlightArc'
-import Marquee from '@/components/site/Marquee'
 import { FeaturedProject, FeaturedProjectSkeleton } from '@/components/site/FeaturedProject'
 import { ImpactStrip, ImpactStripSkeleton } from '@/components/site/ImpactStrip'
 
@@ -84,8 +83,6 @@ export default function Home() {
             <ArrowDown size={22} aria-hidden="true" />
           </a>
         </section>
-
-        <Marquee />
 
         <Suspense fallback={<ImpactStripSkeleton />}>
           <ImpactStrip />

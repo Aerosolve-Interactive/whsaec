@@ -27,7 +27,6 @@ export async function ImpactStrip() {
 
   return (
     <div className="wrap">
-      <Reveal kind="row" className="rule rule-thin" />
       <dl className={strip}>
         <Cell label={projects === 1 ? 'project started' : 'projects started'}>
           {projects ? <CountUp text={`${projects}`} /> : <Unavailable />}
@@ -60,7 +59,6 @@ export async function ImpactStrip() {
 export function ImpactStripSkeleton() {
   return (
     <div className="wrap">
-      <div className="rule rule-thin" />
       <dl className={strip} aria-label="Loading current totals">
         {['projects started', 'active members', 'volunteer hours verified', 'nonprofit partners'].map((label) => (
           <Cell key={label} label={label}>

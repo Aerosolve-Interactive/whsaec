@@ -402,30 +402,6 @@
 
 /* Finished states. These hold with no script and with reduced motion. */
 @layer components {
-  .marquee-track {
-    display: flex;
-    flex-wrap: wrap;
-    padding: 1.5rem 1.25rem;
-  }
-  @media (min-width: 48rem) {
-    .marquee-track {
-      padding-inline: 2.5rem;
-    }
-  }
-  .marquee-set > :last-child > span {
-    display: none;
-  }
-  .marquee-set {
-    display: flex;
-    flex-wrap: wrap;
-    row-gap: 0.1em;
-  }
-  .marquee-set:not(:first-child) {
-    display: none;
-  }
-  .marquee-set > span > span {
-    padding-inline: 0.22em;
-  }
   .fill-word {
     position: relative;
   }
@@ -831,30 +807,6 @@
   .scroll-cue {
     transition: opacity var(--t-reveal) var(--ease), visibility var(--t-reveal);
     animation: rise var(--t-reveal) var(--ease) 1.4s backwards;
-  }
-  .marquee-track {
-    flex-wrap: nowrap;
-    width: max-content;
-    padding-inline: 0;
-    animation: marquee 110s linear infinite;
-  }
-  .marquee-set {
-    flex-wrap: nowrap;
-  }
-  .marquee-set:not(:first-child) {
-    display: flex;
-  }
-  .marquee-set > :last-child > span {
-    display: inline;
-  }
-  .marquee[data-paused] .marquee-track,
-  .marquee:hover .marquee-track {
-    animation-play-state: paused;
-  }
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
-    }
   }
 
   /* 2. Once, when seen */
