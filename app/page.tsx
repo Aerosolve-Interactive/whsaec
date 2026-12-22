@@ -82,7 +82,7 @@ export default function Home() {
         </section>
 
         {/* How it works. Keeps the #mission anchor that is already linked to. */}
-        <section id="mission" className="section scroll-mt-12 bg-paper-lo">
+        <section id="mission" className="section -scroll-mt-8 bg-paper-lo">
           <div className="wrap">
             <h2 className="title-lg max-w-3xl">
               AeroServe was started by students at Wakeland High School, and students run it.
