@@ -40,6 +40,14 @@ Patagonia and NASA were viewed too, but what they do depends on photographs.
 Awwwards loaded without thumbnails, Mobbin needed a login and Refero was nearly
 black, so nothing came from them.
 
+## /rocketry
+
+A page for Octane Rocketry, the ARC team we support. The team speaks as "we".
+It opens on the ink block instead of sky so it reads as the team's own page.
+Facts, dates and links are in `lib/octane.ts` and need a check every season.
+Its donate button must not use our Zeffy form, which promises every dollar pays
+for STEM kits.
+
 ## Rules for changes
 
 - Homepage: six blocks at most. No small label above headlines.
