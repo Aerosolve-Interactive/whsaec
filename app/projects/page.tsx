@@ -18,7 +18,6 @@ export const metadata: Metadata = pageMeta({
 
 const titleBlock = [
   { label: 'Status', value: 'Ongoing' },
-  { label: 'Started', value: 'Spring 2025' },
   { label: 'Built by', value: 'AeroServe student members' },
   { label: 'Made for', value: 'Preteens, teens, and community partners' },
 ]

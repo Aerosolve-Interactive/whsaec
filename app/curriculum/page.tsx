@@ -14,12 +14,12 @@ export const metadata: Metadata = pageMeta({
     'What AeroServe members learn: lift and drag, technical drawings, OpenRocket simulations, glider and rocket builds, and how to run a service project.',
 })
 
-// Season months come from the program's original two-year plan. The school-year
-// labels were dropped because that plan ran from March 2025 to May 2026.
+// No calendar years here, and no months on the founding stage: the repo has two
+// conflicting start dates (March 2025 and May 2026) that need confirming first.
 const stages = [
   {
-    season: 'First spring',
-    months: 'Mar to May',
+    season: 'The start',
+    months: null,
     title: 'Founding quarter',
     units: [
       {
@@ -30,7 +30,6 @@ const stages = [
           'Club structure and roles',
           'First glider build',
           'End of year build session (7 to 10 hrs)',
-          'First batch of gliders to donate',
         ],
         time: '8 meetings + 1 build session',
       },
@@ -135,7 +134,7 @@ export default function CurriculumPage() {
           <div className="wrap relative pb-14 pt-32 md:pb-20 md:pt-44">
             <h1 className="display-xl max-w-5xl">First build to build lead.</h1>
             <p className="lede mt-7 max-w-xl text-fog">
-              A two-year plan that takes members from a first glider to running the build session.
+              A plan that takes members from a first glider to running the build session.
               Every semester builds on the last.
             </p>
 
@@ -166,7 +165,7 @@ export default function CurriculumPage() {
             >
               <div className="lg:sticky lg:top-28 lg:self-start">
                 <p className="mono text-ink-soft">
-                  {stage.season} / {stage.months}
+                  {stage.months ? `${stage.season} / ${stage.months}` : stage.season}
                 </p>
                 <h2 className="display-lg mt-3 lg:text-[2.75rem]">{stage.title}</h2>
               </div>
