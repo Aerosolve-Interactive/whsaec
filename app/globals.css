@@ -131,6 +131,7 @@
 
   /* Public headlines: Archivo, narrowed and heavy. */
   .shout-hero,
+  .shout-team,
   .shout-xl,
   .shout-lg,
   .shout-md {
@@ -156,6 +157,11 @@
     .shout-hero {
       font-size: min(10.4vw, 10rem);
     }
+  }
+  /* The team name on /rocketry: two words, as big as the window allows. */
+  .shout-team {
+    font-size: min(19.5vw, 30dvh, 18rem);
+    line-height: 0.84;
   }
   .shout-lg {
     font-size: clamp(2.875rem, 7vw, 6.25rem);

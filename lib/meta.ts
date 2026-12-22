@@ -6,11 +6,15 @@ export function pageMeta({
   title,
   description,
   path,
+  image,
 }: {
   title: string
   description: string
   path: string
+  /** A 1200 x 630 card of the page's own. Defaults to the site card. */
+  image?: { url: string; alt: string }
 }): Metadata {
+  const images = image ? [{ ...image, width: 1200, height: 630 }] : OG_IMAGE
   const full = `${title} | ${SITE_NAME}`
   return {
     title,
@@ -23,9 +27,9 @@ export function pageMeta({
       url: path,
       title: full,
       description,
-      images: OG_IMAGE,
+      images,
     },
-    twitter: { card: 'summary_large_image', title: full, description, images: OG_IMAGE },
+    twitter: { card: 'summary_large_image', title: full, description, images },
   }
 }
 

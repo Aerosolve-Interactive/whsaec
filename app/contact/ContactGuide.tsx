@@ -26,6 +26,13 @@ const paths = [
     tip: 'Tell us what you would like to offer.',
   },
   {
+    id: 'mentor',
+    label: 'Rocketry mentor',
+    title: 'Mentor Octane Rocketry',
+    next: 'This form goes to AeroServe, which supports the team. We will put you in touch with them.',
+    tip: 'Start your message with “Octane Rocketry mentor” and tell us what you have built or flown.',
+  },
+  {
     id: 'other',
     label: 'Someone else',
     title: 'Ask us anything',

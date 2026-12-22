@@ -57,6 +57,10 @@ export default async function ProjectsPage() {
             If your group needs something built,{' '}
             <Link href="/contact#partner" className="tlink">tell us about it</Link>.
           </p>
+          <p className="mt-3 max-w-4xl text-lg leading-normal">
+            We also support <Link href="/rocketry" className="tlink">Octane Rocketry</Link>, a first-year team in the
+            American Rocketry Challenge.
+          </p>
         </section>
 
         {glider && (
