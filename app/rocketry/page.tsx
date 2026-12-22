@@ -24,14 +24,10 @@ function MentorButton({ className }: { className: string }) {
 }
 
 function DonateToTeam({ className }: { className: string }) {
-  const label = 'Donate to the team'
-  if (!OCTANE.donateUrl) {
-    return <Link href="/contact#octane-donor" className={`btn ${className}`}>{label}</Link>
-  }
   return (
     <a href={OCTANE.donateUrl} target="_blank" rel="noopener noreferrer" className={`btn ${className}`}>
-      {label}
-      <span className="sr-only"> (opens in a new tab)</span>
+      Donate to the team
+      <NewTab />
     </a>
   )
 }

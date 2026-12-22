@@ -7,10 +7,9 @@ export const OCTANE = {
 
   /**
    * The team's own donation form. Do not point this at DONATE_URL: that form
-   * tells donors every dollar pays for STEM kits. While this is null the
-   * donate button opens the contact page with instructions instead.
+   * tells donors every dollar pays for STEM kits.
    */
-  donateUrl: null as string | null,
+  donateUrl: 'https://www.zeffy.com/en-US/donation-form/donate-to-octane-rocketry',
 }
 
 /** 2027 season facts, from the handbook and FAQ at rocketrychallenge.org. Check them each season. */

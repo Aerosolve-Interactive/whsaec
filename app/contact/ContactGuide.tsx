@@ -2,9 +2,8 @@
 
 import { useSyncExternalStore } from 'react'
 import DonateButton from '@/components/site/DonateButton'
-import { OCTANE } from '@/lib/octane'
 
-const allPaths = [
+const paths = [
   {
     id: 'student',
     label: 'Student',
@@ -34,13 +33,6 @@ const allPaths = [
     tip: 'Start your message with “Octane Rocketry mentor” and tell us what you have built or flown.',
   },
   {
-    id: 'octane-donor',
-    label: 'Octane Rocketry donor',
-    title: 'Give to Octane Rocketry',
-    next: 'The team does not have an online donation form yet. Send a message and we will write back with how to give.',
-    tip: 'Start your message with “Octane Rocketry donation”.',
-  },
-  {
     id: 'other',
     label: 'Someone else',
     title: 'Ask us anything',
@@ -49,10 +41,7 @@ const allPaths = [
   },
 ] as const
 
-// Only needed until the team has a donation form of its own.
-const paths = allPaths.filter((p) => p.id !== 'octane-donor' || !OCTANE.donateUrl)
-
-type PathId = (typeof allPaths)[number]['id']
+type PathId = (typeof paths)[number]['id']
 
 // The choice lives in the URL hash, so /contact#partner can be linked to.
 const subscribe = (cb: () => void) => {
