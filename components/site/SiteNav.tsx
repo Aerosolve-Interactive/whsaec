@@ -68,7 +68,7 @@ export default function SiteNav() {
                   key={link.href}
                   href={link.href}
                   aria-current={here ? 'page' : undefined}
-                  className={`px-3.5 py-3 underline-offset-8 hover:underline ${here ? 'underline decoration-sky decoration-2' : ''}`}
+                  className={`whitespace-nowrap px-2.5 py-3 underline-offset-8 xl:px-3.5 hover:underline ${here ? 'underline decoration-sky decoration-2' : ''}`}
                 >
                   {link.label}
                 </Link>
@@ -79,7 +79,7 @@ export default function SiteNav() {
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <Link
               href="/login"
-              className="hidden px-3 py-3 underline-offset-8 hover:underline lg:block"
+              className="hidden whitespace-nowrap px-3 py-3 underline-offset-8 hover:underline lg:block"
             >
               Member Login
             </Link>
