@@ -76,8 +76,8 @@ export default async function AdminPage() {
                 </div>
                 <span className={`pill capitalize ${
                   member.role === 'admin' || member.role === 'officer'
-                    ? 'bg-ink text-bone'
-                    : 'border-[#8a8478] text-ink-soft'
+                    ? 'bg-ink text-paper'
+                    : 'border-[#7a848c] text-ink-soft'
                 }`}>
                   {member.role}
                 </span>

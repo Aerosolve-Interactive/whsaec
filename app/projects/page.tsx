@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import SiteNav from '@/components/site/SiteNav'
+import Cover from '@/components/site/Cover'
 import SiteFooter from '@/components/site/SiteFooter'
-import Photo from '@/components/site/Photo'
 import { pageMeta } from '@/lib/meta'
 import { getPublicProjects, isGlider, projectStatus } from '@/lib/projects'
 
@@ -27,11 +27,11 @@ export default async function ProjectsPage() {
     <>
       <SiteNav />
       <main id="main">
-        <section className="wrap pb-14 pt-10 md:pb-20 md:pt-16">
-          <h1 className="shout-xl">Projects</h1>
+        <Cover title="Projects" />
+        <section className="wrap pb-16 pt-10 md:pb-24 md:pt-14">
 
           {/* Every project from /admin/projects, newest first */}
-          <table className="mt-10 w-full text-left max-md:block md:mt-16">
+          <table className="w-full text-left max-md:block">
             <thead className="max-md:sr-only">
               <tr className="text-ink-soft">
                 <th className="w-[36%] pb-3 pr-6 font-normal">Project</th>
@@ -60,29 +60,26 @@ export default async function ProjectsPage() {
         </section>
 
         {glider && (
-          <article className="wrap pb-[clamp(5rem,10vw,9.5rem)] pt-10 md:pt-16">
-            <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-              <Photo name="kit" className="aspect-[4/5]" sizes="(min-width: 64rem) 46vw, 100vw" />
-              <div className="flex flex-col justify-end">
-                <h2 className="shout-xl lg:text-[clamp(4rem,8vw,7.5rem)]">The glider kit</h2>
-                <p className="lede mt-6 max-w-xl">
-                  This is the first thing we built as a club. We design the glider and make the parts.
-                  Whoever gets the kit finishes it and flies it.
-                </p>
-                <dl className="mt-10">
+          <article className="section bg-paper-lo">
+            <div className="wrap">
+              <h2 className="shout-xl">The glider kit</h2>
+              <div className="mt-8 grid gap-12 md:mt-12 lg:grid-cols-2 lg:gap-20">
+                <div>
+                  <p className="lede max-w-xl">
+                    This is the first thing we built as a club. We design the glider and make the parts.
+                    Whoever gets the kit finishes it and flies it.
+                  </p>
+                  <Link href="/contact#partner" className="btn btn-ink mt-9">Request glider kits</Link>
+                </div>
+                <dl>
                   {gliderFacts.map((f) => (
-                    <div key={f.label} className="grid grid-cols-[6.5rem_1fr] border-t border-line py-4 text-lg leading-normal last:border-b">
+                    <div key={f.label} className="grid grid-cols-[6.5rem_1fr] border-t border-ink py-4 text-lg leading-normal last:border-b">
                       <dt className="text-ink-soft">{f.label}</dt>
-                      <dd>{f.value}</dd>
+                      <dd className="font-medium">{f.value}</dd>
                     </div>
                   ))}
                 </dl>
-                <Link href="/contact#partner" className="btn btn-ink mt-9 self-start">Request glider kits</Link>
               </div>
-            </div>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-16 md:gap-8">
-              <Photo name="assembly" className="aspect-[4/5]" sizes="(min-width: 40rem) 48vw, 100vw" />
-              <Photo name="flight" className="aspect-[4/5]" sizes="(min-width: 40rem) 48vw, 100vw" />
             </div>
           </article>
         )}

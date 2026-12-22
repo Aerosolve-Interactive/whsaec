@@ -11,7 +11,7 @@ type Props = {
  */
 export default function DonateButton({ label = 'Donate via Zeffy', className = '' }: Props) {
   return (
-    <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className={`btn btn-sky ${className}`}>
+    <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className={`btn btn-ink ${className}`}>
       {label}
       <span className="sr-only"> (opens in a new tab)</span>
     </a>

@@ -185,7 +185,7 @@ export default function AdminProjectsPage() {
                 </select>
               </div>
             </div>
-            <button type="submit" disabled={submitting} className="btn btn-sky max-sm:w-full">
+            <button type="submit" disabled={submitting} className="btn btn-ink max-sm:w-full">
               {submitting ? 'Adding...' : 'Add project'}
             </button>
           </form>

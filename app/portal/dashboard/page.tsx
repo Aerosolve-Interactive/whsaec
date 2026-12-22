@@ -40,15 +40,15 @@ export default async function DashboardPage() {
       <div>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="title-lg">Welcome back{firstName ? `, ${firstName}` : ''}</h1>
-          <Link href="/portal/hours" className="btn btn-sm btn-sky max-sm:w-full">Log hours</Link>
+          <Link href="/portal/hours" className="btn btn-sm btn-ink max-sm:w-full">Log hours</Link>
         </div>
 
-        <div className="mt-8 grid gap-8 border-y border-line py-8 md:grid-cols-[1fr_1.4fr] md:items-end">
+        <div className="mt-6 grid gap-10 rounded bg-sky-field p-6 md:grid-cols-[1fr_1.2fr] md:items-end md:p-9">
           <p>
             <span className="block font-display text-[clamp(5rem,12vw,8rem)] font-semibold leading-[0.78] tracking-[-0.06em] tabular-nums">
               {formatHours(totalHours)}
             </span>
-            <span className="mt-4 block text-ink-soft">Total hours</span>
+            <span className="mt-5 block font-medium">Total hours</span>
           </p>
           <dl className="grid grid-cols-3 gap-4">
             {[
@@ -57,7 +57,7 @@ export default async function DashboardPage() {
               { label: 'Projects', value: contributions.length },
             ].map((stat) => (
               <div key={stat.label} className="flex flex-col-reverse justify-end gap-1">
-                <dt className="leading-snug text-ink-soft">{stat.label}</dt>
+                <dt className="leading-snug">{stat.label}</dt>
                 <dd className="font-display text-[1.75rem] font-semibold leading-none tracking-[-0.03em] tabular-nums">{stat.value}</dd>
               </div>
             ))}

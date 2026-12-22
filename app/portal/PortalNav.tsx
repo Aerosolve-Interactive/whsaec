@@ -68,11 +68,11 @@ export default function PortalNav({ fullName, role, area = 'portal' }: Props) {
         : PORTAL_LINKS
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bone">
+    <header className="sticky top-0 z-40 border-b border-line bg-paper">
       <div className="wrap wrap-app flex flex-wrap items-center gap-x-8">
         <Link href="/" className="flex h-16 items-center gap-3">
           <Wordmark />
-          {area === 'admin' && <span className="pill border-[#8a8478]">Admin</span>}
+          {area === 'admin' && <span className="pill border-[#7a848c]">Admin</span>}
         </Link>
 
         <nav
@@ -108,7 +108,7 @@ export default function PortalNav({ fullName, role, area = 'portal' }: Props) {
             aria-controls="account-menu"
             className="flex h-11 items-center gap-2.5"
           >
-            <span className="grid h-8 w-8 place-items-center rounded bg-bone-lo text-sm font-semibold" aria-hidden="true">
+            <span className="grid h-8 w-8 place-items-center rounded bg-paper-lo text-sm font-semibold" aria-hidden="true">
               {fullName.charAt(0).toUpperCase()}
             </span>
             <span className="max-sm:sr-only">{fullName.split(' ')[0]}</span>
@@ -117,14 +117,14 @@ export default function PortalNav({ fullName, role, area = 'portal' }: Props) {
           </button>
 
           {open && (
-            <div id="account-menu" className="absolute right-0 top-13 z-50 w-60 overflow-hidden rounded border border-line bg-bone-hi shadow-[0_8px_24px_-8px_rgb(16_20_24/0.25)]">
+            <div id="account-menu" className="absolute right-0 top-13 z-50 w-60 overflow-hidden rounded border border-line bg-paper-hi shadow-[0_8px_24px_-8px_rgb(16_20_24/0.25)]">
               <div className="border-b border-line px-4 py-3">
                 <p className="font-semibold leading-snug">{fullName}</p>
                 <p className="text-sm capitalize text-ink-soft">{role}</p>
               </div>
               <Link
                 href="/portal/dashboard"
-                className="flex min-h-11 items-center px-4 hover:bg-bone-lo"
+                className="flex min-h-11 items-center px-4 hover:bg-paper-lo"
                 onClick={() => setOpen(false)}
               >
                 Dashboard

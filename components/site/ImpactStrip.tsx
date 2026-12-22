@@ -53,7 +53,7 @@ export function ImpactStripSkeleton() {
     <dl className={strip} aria-label="Loading current totals">
       {['projects started', 'active members', 'volunteer hours verified', 'nonprofit partners'].map((label) => (
         <Cell key={label} label={label}>
-          <span className="skeleton block h-10 w-24 rounded bg-bone-lo md:h-14" />
+          <span className="skeleton block h-10 w-24 rounded bg-paper-lo md:h-14" />
         </Cell>
       ))}
     </dl>

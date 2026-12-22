@@ -8,7 +8,7 @@ import { PUBLIC_NAV } from '@/lib/site'
 import { Wordmark } from './Brand'
 import DonateButton from './DonateButton'
 
-/** Public-site header: one quiet bone bar that stays put. */
+/** Public-site header: one quiet paper bar that stays put. */
 export default function SiteNav() {
   const [open, setOpen] = useState(false)
   const header = useRef<HTMLElement>(null)
@@ -47,13 +47,13 @@ export default function SiteNav() {
     <>
       <a
         href="#main"
-        className="fixed left-4 top-3 z-60 -translate-y-24 rounded bg-ink px-5 py-3 font-semibold text-bone focus:translate-y-0"
+        className="fixed left-4 top-3 z-60 -translate-y-24 rounded bg-ink px-5 py-3 font-semibold text-paper focus:translate-y-0"
       >
         Skip to content
       </a>
       <header
         ref={header}
-        className="sticky top-0 z-50 border-b border-line bg-bone"
+        className="sticky top-0 z-50 border-b border-line bg-paper"
       >
         <nav aria-label="Main" className="wrap flex h-16 items-center justify-between gap-6">
           <Link href="/" onClick={close} className="shrink-0 py-2">
@@ -87,7 +87,7 @@ export default function SiteNav() {
             {pathname === '/donate' ? (
               <DonateButton label="Donate" className="btn-sm" />
             ) : (
-              <Link href="/donate" onClick={close} className="btn btn-sm btn-sky">
+              <Link href="/donate" onClick={close} className="btn btn-sm btn-ink">
                 Donate
               </Link>
             )}
@@ -108,7 +108,7 @@ export default function SiteNav() {
         <div
           id="mobile-menu"
           hidden={!open}
-          className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-bone text-ink lg:hidden"
+          className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-paper text-ink lg:hidden"
         >
           <div className="wrap flex min-h-full flex-col justify-between gap-10 py-6">
             <ul>

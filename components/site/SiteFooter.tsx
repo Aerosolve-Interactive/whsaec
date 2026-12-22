@@ -7,13 +7,13 @@ const link = 'inline-flex min-h-11 items-center hover:underline hover:underline-
 
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-line">
+    <footer className="on-sky bg-sky-field">
       <div className="wrap flex flex-col gap-8 py-12 md:flex-row md:items-start md:justify-between md:py-16">
         <div>
           <Link href="/" className="inline-flex min-h-11 items-center">
             <Wordmark />
           </Link>
-          <p className="mt-2 text-ink-soft">
+          <p className="mt-2">
             Student-led youth nonprofit
             <br />
             Wakeland High School, Frisco, Texas
@@ -40,7 +40,7 @@ export default function SiteFooter() {
           </ul>
         </nav>
       </div>
-      <p className="wrap pb-10 text-sm text-ink-soft">
+      <p className="wrap pb-10 text-sm">
         © {new Date().getFullYear()} AeroServe Youth Program. All rights reserved.
       </p>
     </footer>

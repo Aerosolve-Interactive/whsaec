@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import SiteNav from '@/components/site/SiteNav'
+import Cover from '@/components/site/Cover'
 import SiteFooter from '@/components/site/SiteFooter'
-import Photo from '@/components/site/Photo'
 import { stages } from '@/lib/curriculum'
 import { pageMeta } from '@/lib/meta'
 
@@ -26,9 +26,9 @@ export default function CurriculumPage() {
     <>
       <SiteNav />
       <main id="main">
-        <section className="wrap pb-12 pt-10 md:pb-16 md:pt-16">
-          <h1 className="shout-xl">What members learn</h1>
-          <div className="mt-8 grid gap-10 md:mt-12 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+        <Cover title="What members learn" />
+        <section className="wrap pt-10 md:pt-16">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
             <p className="lede max-w-xl">
               An active member puts in about 70 hours a year. You start with a first build. By spring
               you could be running the session.
@@ -44,18 +44,16 @@ export default function CurriculumPage() {
           </div>
         </section>
 
-        <Photo name="build" className="aspect-[4/5] sm:aspect-[2/1]" sizes="100vw" />
-
         <div className="wrap section">
           {stages.map((stage) => (
-            <section key={stage.title} className="grid gap-x-12 gap-y-2 pb-16 last:pb-0 md:pb-24 lg:grid-cols-[1fr_2.6fr]">
+            <section key={stage.title} className="grid gap-x-12 gap-y-2 pb-16 last:pb-0 md:pb-24 lg:grid-cols-[1fr_2fr]">
               <div className="pb-4">
-                <h2 className="shout-md">{stage.season}</h2>
+                <h2 className="shout-lg">{stage.season}</h2>
                 {stage.months && <p className="mt-2 text-ink-soft">{stage.months}</p>}
               </div>
               <div>
                 {stage.units.map((unit) => (
-                  <div key={unit.name} className="grid gap-x-12 gap-y-4 border-t border-line py-7 md:grid-cols-2">
+                  <div key={unit.name} className="grid gap-x-12 gap-y-4 border-t-[3px] border-ink py-7 md:grid-cols-2">
                     <div>
                       <h3 className="title-lg">{unit.name}</h3>
                       <p className="mt-2 text-lg leading-normal">{unit.description}</p>

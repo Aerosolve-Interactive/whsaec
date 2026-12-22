@@ -68,7 +68,7 @@ export function HoursPill({ verified }: { verified: boolean }) {
       Verified
     </span>
   ) : (
-    <span className="pill border-[#8a8478] text-ink">
+    <span className="pill border-[#7a848c] text-ink">
       <Clock size={13} strokeWidth={2.25} aria-hidden="true" />
       Pending
     </span>
@@ -76,7 +76,7 @@ export function HoursPill({ verified }: { verified: boolean }) {
 }
 
 export function GrantedPill() {
-  return <span className="pill border-[#8a8478] text-ink">Granted</span>
+  return <span className="pill border-[#7a848c] text-ink">Granted</span>
 }
 
 export function ProjectPill({ status }: { status?: string | null }) {
@@ -84,7 +84,7 @@ export function ProjectPill({ status }: { status?: string | null }) {
     status === 'active'
       ? 'border-sky text-sky'
       : status === 'upcoming'
-        ? 'border-[#8a8478] text-ink'
+        ? 'border-[#7a848c] text-ink'
         : 'border-line text-ink-soft'
   return <span className={`pill capitalize ${tone}`}>{status}</span>
 }
@@ -95,7 +95,7 @@ export function Notice({ kind, children }: { kind: 'error' | 'success'; children
   return (
     <div
       role={error ? 'alert' : 'status'}
-      className={`flex gap-3 rounded border px-4 py-3 ${error ? 'border-alert bg-alert-bg text-alert' : 'border-sky bg-bone-hi text-ink'}`}
+      className={`flex gap-3 rounded border px-4 py-3 ${error ? 'border-alert bg-alert-bg text-alert' : 'border-sky bg-paper-hi text-ink'}`}
     >
       <Icon className="mt-0.5 shrink-0" size={20} aria-hidden="true" />
       <div className="min-w-0 font-medium">{children}</div>
@@ -116,7 +116,7 @@ export function LoadingRows({ rows = 4 }: { rows?: number }) {
   return (
     <div role="status" aria-label="Loading" className="space-y-3">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="skeleton h-12 rounded bg-bone-lo" />
+        <div key={i} className="skeleton h-12 rounded bg-paper-lo" />
       ))}
     </div>
   )
@@ -124,7 +124,7 @@ export function LoadingRows({ rows = 4 }: { rows?: number }) {
 
 export function Avatar({ name }: { name?: string | null }) {
   return (
-    <span className="grid h-9 w-9 shrink-0 place-items-center rounded bg-bone-lo text-sm font-semibold" aria-hidden="true">
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded bg-paper-lo text-sm font-semibold" aria-hidden="true">
       {name?.charAt(0).toUpperCase()}
     </span>
   )

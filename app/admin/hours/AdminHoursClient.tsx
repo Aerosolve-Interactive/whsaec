@@ -375,7 +375,7 @@ export default function AdminHoursClient() {
             {grantError && <Notice kind="error">{grantError}</Notice>}
             {grantSuccess && <Notice kind="success">{grantSuccess}</Notice>}
 
-            <button type="submit" disabled={granting} className="btn btn-sky max-sm:w-full">
+            <button type="submit" disabled={granting} className="btn btn-ink max-sm:w-full">
               {granting ? 'Granting...' : 'Grant hours'}
             </button>
           </form>
@@ -424,7 +424,7 @@ export default function AdminHoursClient() {
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
               className={`min-h-11 rounded border px-4 font-semibold capitalize transition-colors ${
-                filter === f ? 'border-ink bg-ink text-bone' : 'border-ink/35 hover:border-ink'
+                filter === f ? 'border-ink bg-ink text-paper' : 'border-ink/35 hover:border-ink'
               }`}
             >
               {f}

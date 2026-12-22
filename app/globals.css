@@ -5,19 +5,19 @@
 @custom-variant dark (&:is(.dark *));
 
 /* AeroServe tokens
-   Bone and ink do nearly all the work. There is one accent: the logo's sky
-   blue, deepened until text passes WCAG AA on bone (4.5:1) and white passes
-   on it (5.2:1). Red appears only for errors and deleting.
-   One corner radius everywhere: 4px. */
+   White, ink and the logo's sky blue. `sky-field` is the logo color itself,
+   used for large areas with ink text on it (6.9:1). `sky` is the same hue
+   deepened for links and small text on white (5.2:1). Red appears only for
+   errors and deleting. One corner radius everywhere: 4px. */
 @theme {
   --color-ink: #101418;
   --color-ink-soft: #4a5057;
-  --color-bone: #f3efe7;
-  --color-bone-hi: #fbf9f5;
-  --color-bone-lo: #e8e2d6;
-  --color-line: #d3ccbe;
+  --color-paper: #ffffff;
+  --color-paper-hi: #ffffff;
+  --color-paper-lo: #e9eff3;
+  --color-line: #cdd6dc;
+  --color-sky-field: #0ea5e9;
   --color-sky: #0272ac;
-  --color-sky-lo: #025d8d;
   --color-alert: #9b2c1a;
   --color-alert-bg: #f6e0da;
 }
@@ -54,23 +54,23 @@
 
 :root {
   --radius: 0.25rem;
-  --background: #f3efe7;
+  --background: #ffffff;
   --foreground: #101418;
-  --card: #fbf9f5;
+  --card: #ffffff;
   --card-foreground: #101418;
-  --popover: #fbf9f5;
+  --popover: #ffffff;
   --popover-foreground: #101418;
   --primary: #101418;
-  --primary-foreground: #f3efe7;
-  --secondary: #e8e2d6;
+  --primary-foreground: #ffffff;
+  --secondary: #e9eff3;
   --secondary-foreground: #101418;
-  --muted: #e8e2d6;
+  --muted: #e9eff3;
   --muted-foreground: #4a5057;
-  --accent: #e8e2d6;
+  --accent: #e9eff3;
   --accent-foreground: #101418;
   --destructive: #9b2c1a;
-  --border: #d3ccbe;
-  --input: #8a8478;
+  --border: #cdd6dc;
+  --input: #7a848c;
   --ring: #0272ac;
 }
 
@@ -83,7 +83,7 @@
     scroll-padding-top: 6rem;
   }
   body {
-    @apply bg-bone text-ink text-base leading-relaxed;
+    @apply bg-paper text-ink text-base leading-relaxed;
   }
   ::selection {
     background: var(--color-sky);
@@ -95,6 +95,9 @@
   }
   .on-dark :focus-visible {
     outline-color: #fff;
+  }
+  .on-sky :focus-visible {
+    outline-color: var(--color-ink);
   }
   button:not(:disabled),
   summary,
@@ -135,7 +138,7 @@
     word-spacing: 0.09em;
   }
   .shout-xl {
-    font-size: clamp(4.25rem, 10.3vw, 9.75rem);
+    font-size: clamp(4rem, 10.3vw, 10rem);
     line-height: 0.86;
   }
   .shout-lg {
@@ -218,23 +221,16 @@
     padding: 0.5rem 1.125rem;
     font-size: 0.9375rem;
   }
-  .btn-sky {
-    background: var(--color-sky);
-    color: #fff;
-  }
-  .btn-sky:hover:not(:disabled) {
-    background: var(--color-sky-lo);
-  }
   .btn-ink {
     background: var(--color-ink);
-    color: var(--color-bone);
+    color: var(--color-paper);
   }
   .btn-ink:hover:not(:disabled) {
     background: #2b3138;
   }
   .btn-line {
-    border-color: #8a8478;
-    background: var(--color-bone-hi);
+    border-color: #7a848c;
+    background: var(--color-paper-hi);
   }
   .btn-line:hover:not(:disabled) {
     border-color: var(--color-ink);
@@ -260,6 +256,43 @@
   .on-dark .tlink {
     color: #fff;
   }
+  .on-sky .tlink {
+    color: var(--color-ink);
+  }
+  .on-dark .btn-ink {
+    background: var(--color-sky-field);
+    color: var(--color-ink);
+  }
+  .on-dark .btn-ink:hover {
+    background: #fff;
+  }
+
+  /* The nose weight slider */
+  .weight {
+    appearance: none;
+    width: 100%;
+    height: 2.75rem;
+    background: linear-gradient(var(--color-ink), var(--color-ink)) center / 100% 3px no-repeat;
+    cursor: grab;
+  }
+  .weight:active {
+    cursor: grabbing;
+  }
+  .weight::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 50%;
+    border: 0;
+    background: var(--color-ink);
+  }
+  .weight::-moz-range-thumb {
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 50%;
+    border: 0;
+    background: var(--color-ink);
+  }
 
   /* Forms */
   .field-label {
@@ -281,7 +314,7 @@
     min-height: 2.875rem;
     padding: 0.5625rem 0.8125rem;
     border-radius: 0.25rem;
-    border: 1px solid #8a8478;
+    border: 1px solid #7a848c;
     background: #fff;
     color: var(--color-ink);
     font-size: 1rem;
@@ -329,14 +362,11 @@
   }
 }
 
-/* Motion. The one set piece on the public site is the photo that changes as
-   the project steps scroll past. Everything else is hover and state feedback. */
+/* Motion. The one set piece is the glider on the homepage (FlightTest).
+   Everything else is hover and state feedback. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
-  }
-  .story-photo {
-    transition: opacity 0.5s ease;
   }
   .skeleton,
   .live-dot {

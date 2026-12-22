@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import SiteNav from '@/components/site/SiteNav'
+import Cover from '@/components/site/Cover'
 import SiteFooter from '@/components/site/SiteFooter'
-import Photo from '@/components/site/Photo'
 import { pageMeta } from '@/lib/meta'
 import { CONTACT_FORM_URL } from '@/lib/site'
 import ContactGuide from './ContactGuide'
@@ -19,16 +19,14 @@ export default function ContactPage() {
   return (
     <>
       <SiteNav />
-      <main id="main" className="wrap pb-20 pt-10 md:pb-28 md:pt-16">
-        <h1 className="shout-xl">Write to us.</h1>
-
-        <div className="mt-10 grid gap-12 md:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-20">
+      <main id="main">
+        <Cover title="Write to us." />
+        <div className="wrap grid gap-12 pb-20 pt-10 md:pb-28 md:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-20">
           <div className="lg:sticky lg:top-24 lg:self-start">
             <ContactGuide />
             <p className="mt-8 border-t border-line pt-6 text-ink-soft">
               We reply within a few days. We are based at Wakeland High School in Frisco, Texas.
             </p>
-            <Photo name="group" className="mt-10 hidden aspect-[3/2] lg:block" sizes="42vw" />
           </div>
 
           <section id="form" aria-labelledby="form-title" className="scroll-mt-24">

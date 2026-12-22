@@ -226,7 +226,7 @@ export default function HoursPage() {
                   )}
                 </select>
               </div>
-              <button type="submit" disabled={submitting} className="btn btn-sm btn-sky min-h-[2.875rem]! sm:min-w-36">
+              <button type="submit" disabled={submitting} className="btn btn-sm btn-ink min-h-[2.875rem]! sm:min-w-36">
                 {submitting ? 'Clocking in...' : 'Clock in'}
               </button>
             </div>
@@ -274,7 +274,7 @@ export default function HoursPage() {
 
             {formError && <Notice kind="error">{formError}</Notice>}
 
-            <button type="submit" disabled={submitting} className="btn btn-sky max-sm:w-full">
+            <button type="submit" disabled={submitting} className="btn btn-ink max-sm:w-full">
               {submitting ? 'Clocking out...' : 'Clock out'}
             </button>
           </form>
