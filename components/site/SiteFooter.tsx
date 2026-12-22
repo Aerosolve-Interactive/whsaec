@@ -4,6 +4,7 @@ import BrandMark from './BrandMark'
 const NAV = [
   { href: '/projects', label: 'Projects' },
   { href: '/curriculum', label: 'Curriculum' },
+  { href: '/donate', label: 'Donate' },
   { href: '/contact', label: 'Contact' },
   { href: '/login', label: 'Member Portal' },
 ]

@@ -5,6 +5,7 @@ import SiteNav from '@/components/site/SiteNav'
 import SiteFooter from '@/components/site/SiteFooter'
 import BrandMark from '@/components/site/BrandMark'
 import HeroIntro from '@/components/site/HeroIntro'
+import DonateButton from '@/components/site/DonateButton'
 import Reveal from '@/components/site/Reveal'
 import CountUp from '@/components/site/CountUp'
 
@@ -310,6 +311,44 @@ export default async function Home() {
               </div>
             </div>
           </Reveal>
+        </section>
+
+        {/* ═══ DONATE - the one ask on the page ═══════════════════ */}
+        {/* Carried over from the donate work on main. That version
+            inverted to a dark panel and used the aurora blobs, both of
+            which this redesign removed, so the section is rebuilt here
+            in the page's own language: the loud element is the button,
+            not the background. */}
+        <section className="border-t border-[var(--hairline)] bg-[var(--panel)]">
+          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
+            <Reveal>
+              <div className="relative overflow-hidden rounded-[var(--radius)] border border-[var(--hairline)] p-9 lg:p-12">
+                <div
+                  className="rake-field pointer-events-none absolute inset-0"
+                  aria-hidden="true"
+                />
+                <div className="relative flex flex-col items-start justify-between gap-9 lg:flex-row lg:items-center">
+                  <div className="max-w-xl">
+                    <h2 className="text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-[var(--ink)]">
+                      Fund STEM kits for kids who love engineering.
+                    </h2>
+                    <p className="mt-4 leading-relaxed text-[var(--ink-soft)]">
+                      Every gift buys build materials for gliders and kits that go
+                      straight to children in our community.
+                    </p>
+                    <Link
+                      href="/donate"
+                      className="tactile group mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--brand-sky-deep)]"
+                    >
+                      See where your gift goes
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                    </Link>
+                  </div>
+                  <DonateButton className="shrink-0" />
+                </div>
+              </div>
+            </Reveal>
+          </div>
         </section>
       </main>
 

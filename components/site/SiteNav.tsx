@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Menu, X, ArrowRight } from 'lucide-react'
+import { Menu, X, ArrowRight, Heart } from 'lucide-react'
 import BrandMark from './BrandMark'
 
 const LINKS = [
@@ -97,7 +97,20 @@ export default function SiteNav() {
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
+          {/* Donate stays visible at every width: it is the one action the
+              public site exists to produce. Member Portal drops below sm,
+              because it is already in the mobile menu and two pills plus the
+              wordmark will not hold one line on a phone. */}
+          <Link
+            href="/donate"
+            aria-current={pathname === '/donate' ? 'page' : undefined}
+            className="donate-btn tactile group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full px-3.5 py-2 text-sm font-medium text-white"
+          >
+            <Heart className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" />
+            Donate
+          </Link>
+
           <Link
             href="/login"
             className="tactile group hidden items-center gap-1.5 rounded-full bg-[var(--brand-navy)] py-2 pl-4 pr-3.5 text-sm font-medium text-white hover:bg-[#1e293b] sm:inline-flex"

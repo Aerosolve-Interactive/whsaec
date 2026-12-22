@@ -363,3 +363,57 @@
     transform: none !important;
   }
 }
+/* ═══════════════════════════════════════════════════════════════════
+   Donate button
+
+   The one element on the site allowed to be louder than everything
+   else: it is the single action the whole page exists to produce, and
+   the sheen is what makes it read as a button rather than a link.
+
+   Kept from the donate work on main, but re-expressed in the brand
+   ramp. The original reached for blue -> indigo -> cyan, which added a
+   second accent hue the rest of the site does not use. Same gradient
+   motion and same sheen, drawn in sky instead, so the loudest control
+   still belongs to the palette.
+   ═══════════════════════════════════════════════════════════════════ */
+.donate-btn {
+  background: linear-gradient(
+    100deg,
+    var(--brand-sky-deep) 0%,
+    var(--brand-sky) 55%,
+    #38c3f5 100%
+  );
+  background-size: 160% 100%;
+  background-position: 0% 50%;
+  box-shadow: 0 10px 26px -10px color-mix(in oklab, var(--brand-sky-deep) 70%, transparent);
+  transition-property: transform, box-shadow, background-position;
+}
+.donate-btn:hover {
+  background-position: 100% 50%;
+  box-shadow: 0 16px 34px -12px color-mix(in oklab, var(--brand-sky-deep) 78%, transparent);
+}
+.donate-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.donate-btn:hover::after {
+  transform: translateX(120%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .donate-btn::after {
+    display: none;
+  }
+  .donate-btn:hover {
+    transform: none;
+  }
+}
