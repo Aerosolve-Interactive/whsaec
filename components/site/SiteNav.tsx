@@ -2,18 +2,48 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Menu, X } from 'lucide-react'
 import { PUBLIC_NAV } from '@/lib/site'
 import { Wordmark } from './Brand'
 import DonateButton from './DonateButton'
+
+/** Where the last page's underline was, so the next page's can slide from it. */
+let lastUnderline: { left: number; width: number } | undefined
 
 /** Public-site header: one quiet paper bar that stays put. */
 export default function SiteNav() {
   const [open, setOpen] = useState(false)
   const header = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
+  const top = useRef<HTMLSpanElement>(null)
   const pathname = usePathname()
+
+  // Tells the page it has been scrolled: the bar tightens, the scroll cue leaves.
+  useEffect(() => {
+    const el = top.current
+    if (!el) return
+    const root = document.documentElement
+    const observer = new IntersectionObserver(([entry]) => root.toggleAttribute('data-scrolled', !entry.isIntersecting))
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      root.removeAttribute('data-scrolled')
+    }
+  }, [])
+
+  // The underline slides from the link of the page we came from to this one.
+  useEffect(() => {
+    const link = header.current?.querySelector<HTMLElement>('.nav-link[aria-current]')
+    const from = lastUnderline
+    const to = link?.offsetParent ? link.getBoundingClientRect() : undefined
+    lastUnderline = to && { left: to.left, width: to.width }
+    if (!from || !to || !link || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    link.animate(
+      [{ transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})` }, { transform: 'none' }],
+      { duration: 450, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)', pseudoElement: '::after' }
+    )
+  }, [pathname])
 
   // While the menu is open: Escape closes it, tabbing out closes it, the page
   // behind stays put, and growing to desktop width dismisses it.
@@ -45,6 +75,7 @@ export default function SiteNav() {
 
   return (
     <>
+      <span ref={top} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-6 w-px" />
       <a
         href="#main"
         className="fixed left-4 top-3 z-60 -translate-y-24 rounded bg-ink px-5 py-3 font-semibold text-paper focus:translate-y-0"
@@ -53,9 +84,10 @@ export default function SiteNav() {
       </a>
       <header
         ref={header}
-        className="sticky top-0 z-50 border-b border-line bg-paper"
+        data-open={open || undefined}
+        className="site-header sticky top-0 z-50"
       >
-        <nav aria-label="Main" className="wrap flex h-16 items-center justify-between gap-6">
+        <nav aria-label="Main" className="wrap relative z-1 flex h-16 items-center justify-between gap-6">
           <Link href="/" onClick={close} className="shrink-0 py-2">
             <Wordmark />
           </Link>
@@ -68,7 +100,7 @@ export default function SiteNav() {
                   key={link.href}
                   href={link.href}
                   aria-current={here ? 'page' : undefined}
-                  className={`px-3.5 py-3 underline-offset-8 hover:underline ${here ? 'underline decoration-sky decoration-2' : ''}`}
+                  className="nav-link mx-2.5 whitespace-nowrap py-3 xl:mx-3.5"
                 >
                   {link.label}
                 </Link>
@@ -79,7 +111,7 @@ export default function SiteNav() {
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <Link
               href="/login"
-              className="hidden px-3 py-3 underline-offset-8 hover:underline lg:block"
+              className="nav-link mx-3 hidden whitespace-nowrap py-3 lg:block"
             >
               Member Login
             </Link>
@@ -107,13 +139,12 @@ export default function SiteNav() {
 
         <div
           id="mobile-menu"
-          hidden={!open}
-          className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-paper text-ink lg:hidden"
+          className="mobile-menu absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto bg-paper text-ink lg:hidden"
         >
           <div className="wrap flex min-h-full flex-col justify-between gap-10 py-6">
             <ul>
-              {PUBLIC_NAV.map((link) => (
-                <li key={link.href} className="border-b border-line">
+              {PUBLIC_NAV.map((link, i) => (
+                <li key={link.href} className="border-b border-line" style={{ '--i': i } as CSSProperties}>
                   <Link
                     href={link.href}
                     onClick={close}

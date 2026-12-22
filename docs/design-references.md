@@ -13,10 +13,11 @@ Color and type do the job instead:
   links on white.
 - **Type**: Archivo, narrowed and heavy, at very large sizes. Instrument Sans
   for everything else.
-- **No game, no illustration**: a glider that visitors could throw was tried in
-  the homepage opening and dropped as tacky. The opening is type and color only,
-  centered: two lines of headline, one sentence, two actions. A left-aligned
-  four-line version was tried and its spacing looked off.
+- **No game**: a glider that visitors could throw was tried in the homepage
+  opening and dropped as tacky. The opening is type and color, centered: two
+  lines of headline, one sentence, two actions, and one thin flight arc that
+  draws once. A left-aligned four-line version was tried and its spacing looked
+  off.
 - **Member and admin screens** share every part (`components/portal/ui.tsx`):
   white panels on a pale gray page. The member side has a white top bar and
   leads with a sky block. The admin side has an ink top bar and leads with an
@@ -48,10 +49,34 @@ Facts, dates and links are in `lib/octane.ts` and need a check every season.
 Its donate button must not use our Zeffy form, which promises every dollar pays
 for STEM kits.
 
+## Motion
+
+Plain CSS and a few small client components. No animation library.
+
+- **Tokens** (`app/globals.css`): 150ms for feedback, 450ms for reveals, 800ms
+  for a page's one big moment, 80ms between staggered items. The large
+  /rocketry numbers count for 1.8s. One ease-out curve, no bounce. Only
+  transform, opacity and clip-path move. The one exception is the FAQ, which
+  animates the height of the answer being opened.
+- **On load**: `.load-lines` and `.load-rise`. Headline lines rise from a mask.
+- **Once, when seen**: `<Reveal>`, `<Line>`, `<CountUp>`.
+- **Tied to scroll**: CSS scroll timelines for the glider steps, the
+  Learn / Build / Give words, the curriculum rail and the altitude gauge.
+  Browsers without them get the finished state.
+- **Off switches**: the finished page is the default. Contents are hidden before
+  a reveal only when a script in the head has marked the page, which it does
+  when scripts run and reduced motion is off.
+- **Member and admin screens** are used many times a day, so they get feedback
+  only: total count-up, clock-in pulse, loading states, notices.
+- Tried and dropped: a texture in the sky, animated page transitions, a scrolling
+  strip of words under the homepage opening.
+
 ## Rules for changes
 
 - Homepage: six blocks at most. No small label above headlines.
 - White, ink, sky. One ink block per public page. 4px corners.
-- No illustrations, no games, no animation beyond hover and loading states.
+- No games. Two drawings only: the flight arc in the homepage opening, and the
+  glider kit on the homepage and /projects. Do not add a third.
+- Motion follows the section above. If it makes a donor wait, cut it.
 - No stock or generated pictures of children. When real photos arrive, give them
   a section of their own instead of laying type over them.

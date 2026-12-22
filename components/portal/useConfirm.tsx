@@ -49,7 +49,7 @@ export function useConfirm() {
         e.preventDefault()
         settle(false)
       }}
-      className="m-auto w-[calc(100%-2.5rem)] max-w-md rounded border border-line bg-paper-hi p-6 text-ink backdrop:bg-ink/60 md:p-8"
+      className="confirm m-auto w-[calc(100%-2.5rem)] max-w-md rounded border border-line bg-paper-hi p-6 text-ink backdrop:bg-ink/60 md:p-8"
     >
       <h2 id="confirm-title" className="title-md">{ask.title}</h2>
       {ask.body && <p className="mt-3 text-ink-soft">{ask.body}</p>}

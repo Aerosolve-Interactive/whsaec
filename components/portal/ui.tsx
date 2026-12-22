@@ -133,7 +133,7 @@ export function Notice({ kind, children }: { kind: 'error' | 'success'; children
   return (
     <div
       role={error ? 'alert' : 'status'}
-      className={`flex gap-3 rounded border px-4 py-3 ${error ? 'border-alert bg-alert-bg text-alert' : 'border-sky bg-paper-hi text-ink'}`}
+      className={`notice flex gap-3 rounded border px-4 py-3 ${error ? 'border-alert bg-alert-bg text-alert' : 'border-sky bg-paper-hi text-ink'}`}
     >
       <Icon className="mt-0.5 shrink-0" size={20} aria-hidden="true" />
       <div className="min-w-0 font-medium">{children}</div>
@@ -156,6 +156,20 @@ export function LoadingRows({ rows = 4 }: { rows?: number }) {
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="skeleton h-12 rounded bg-paper-lo" />
       ))}
+    </div>
+  )
+}
+
+/** The shape of the member dashboard while it loads: heading, sky block, two panels. */
+export function LoadingDashboard() {
+  return (
+    <div role="status" aria-label="Loading" className="space-y-6">
+      <div className="skeleton h-11 w-72 max-w-full rounded bg-paper-lo" />
+      <div className="skeleton h-72 rounded bg-sky-field/25 md:h-52" />
+      <div className="grid gap-6 lg:grid-cols-[1.8fr_1fr]">
+        <Panel><LoadingRows rows={5} /></Panel>
+        <Panel><LoadingRows rows={3} /></Panel>
+      </div>
     </div>
   )
 }

@@ -134,6 +134,7 @@
   .shout-team,
   .shout-xl,
   .shout-lg,
+  .shout-footer,
   .shout-md {
     font-family: var(--font-display);
     font-stretch: 75%;
@@ -166,6 +167,15 @@
   .shout-lg {
     font-size: clamp(2.875rem, 7vw, 6.25rem);
     line-height: 0.9;
+  }
+  .shout-footer {
+    font-size: calc((100vw - 2.5rem) * 0.2);
+    line-height: 0.86;
+  }
+  @media (min-width: 48rem) {
+    .shout-footer {
+      font-size: calc((min(100vw, 90rem) - 5rem) * 0.2);
+    }
   }
   .shout-md {
     font-size: clamp(1.875rem, 3.2vw, 2.875rem);
@@ -222,9 +232,10 @@
     line-height: 1.2;
     text-align: center;
     transition:
-      background-color 0.15s ease,
-      border-color 0.15s ease,
-      color 0.15s ease;
+      background-color var(--t-micro) ease,
+      border-color var(--t-micro) ease,
+      color var(--t-micro) ease,
+      transform var(--t-micro) var(--ease);
   }
   @media (width >= 40rem) {
     .btn {
@@ -232,7 +243,7 @@
     }
   }
   .btn:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: scale(0.98);
   }
   .btn:disabled {
     opacity: 0.55;
@@ -314,7 +325,18 @@
     color: var(--color-ink);
     font-size: 1rem;
     line-height: 1.5;
-    transition: border-color 0.15s ease;
+    outline: 2px solid transparent;
+    outline-offset: 4px;
+    transition:
+      border-color var(--t-micro) ease,
+      outline-color var(--t-micro) ease,
+      outline-offset 200ms var(--ease);
+  }
+  .field-label {
+    transition: color var(--t-micro) ease;
+  }
+  :has(> .field:focus, > * > .field:focus) > .field-label:not(.on-sky *) {
+    color: var(--color-sky);
   }
   .field-sm {
     min-height: 2.75rem;
@@ -328,7 +350,7 @@
     border-color: var(--color-ink);
   }
   .field:focus {
-    outline: 2px solid var(--color-sky);
+    outline-color: var(--color-sky);
     outline-offset: 0;
     border-color: var(--color-sky);
   }
@@ -357,35 +379,674 @@
   }
 }
 
-/* Motion is hover and state feedback only. */
+/* ==========================================================================
+   Motion
+
+   Three speeds, one curve (ease-out cubic, no overshoot). Only transform,
+   opacity and clip-path move. Three kinds of trigger:
+
+   1. On load: plain CSS animations (.load-lines, .load-rise).
+   2. Once, when seen: [data-reveal] from <Reveal>, [data-seen] added by
+      lib/motion.ts. Hidden states need html[data-motion], which is only set
+      when JavaScript runs and reduced motion is off.
+   3. Tied to scroll: CSS scroll timelines. Browsers without them show the
+      finished state.
+   ========================================================================== */
+:root {
+  --t-micro: 150ms;
+  --t-reveal: 450ms;
+  --t-signature: 800ms;
+  --ease: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --stagger: 80ms;
+}
+
+/* Finished states. These hold with no script and with reduced motion. */
+@layer components {
+  .fill-word {
+    position: relative;
+  }
+  .fill-word > :last-child {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+  /* The glider kit, drawn in ink lines. */
+  .kit {
+    overflow: visible;
+  }
+  .kit path {
+    fill: var(--color-paper);
+    stroke: var(--color-ink);
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+  }
+  .kit-label path {
+    stroke: var(--color-sky);
+  }
+  .kit-label text {
+    fill: var(--color-ink);
+    font-size: 18px;
+    font-weight: 500;
+  }
+  /* The bar tightens after scrolling. Its box never changes size, so nothing below moves. */
+  .site-header::before,
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-paper);
+    transform-origin: top;
+    transition: transform 250ms var(--ease), opacity 250ms var(--ease);
+  }
+  .site-header::before {
+    z-index: -1;
+    background: none;
+    box-shadow: 0 10px 24px -14px rgb(16 20 24 / 0.35);
+    opacity: 0;
+  }
+  .site-header::after {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .site-header > nav {
+    transition: transform 250ms var(--ease);
+  }
+  html[data-scrolled] .site-header:not([data-open]) {
+    &::before,
+    &::after {
+      transform: scaleY(0.875);
+    }
+    &::before {
+      opacity: 1;
+    }
+    > nav {
+      transform: translateY(-4px);
+    }
+  }
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.5rem;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 250ms var(--ease);
+  }
+  .nav-link[aria-current]::after {
+    background: var(--color-sky);
+    transform: none;
+  }
+  .nav-link:focus-visible::after {
+    transform: none;
+  }
+  @media (hover: hover) {
+    .nav-link:hover::after {
+      transform: none;
+    }
+  }
+  .mobile-menu {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    transition: opacity 150ms ease, transform 150ms ease, visibility 150ms;
+  }
+  .mobile-menu li {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  [data-open] > .mobile-menu {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 250ms var(--ease), transform 250ms var(--ease), visibility 0s;
+    li {
+      opacity: 1;
+      transform: none;
+      transition: opacity 300ms var(--ease), transform 300ms var(--ease);
+      transition-delay: calc(40ms + var(--i) * 35ms);
+    }
+  }
+  .to-top svg {
+    transition: transform 250ms var(--ease);
+  }
+  .to-top:focus-visible svg {
+    transform: translateY(-3px);
+  }
+  @media (hover: hover) {
+    .to-top:hover svg {
+      transform: translateY(-3px);
+    }
+  }
+  /* Rows that are one link: sky sweeps in from the left. */
+  .sweep-row {
+    position: relative;
+    isolation: isolate;
+  }
+  .sweep-row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-sky-field);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--t-reveal) var(--ease);
+  }
+  .sweep-title,
+  .sweep-arrow {
+    transition: transform 250ms var(--ease);
+  }
+  .sweep-row:focus-visible::before {
+    clip-path: inset(0);
+  }
+  .sweep-row:focus-visible .sweep-title {
+    transform: translateX(4px);
+  }
+  .sweep-row:focus-visible .sweep-arrow {
+    transform: translateX(8px);
+  }
+  @media (hover: hover) {
+    .sweep-row:hover::before {
+      clip-path: inset(0);
+    }
+    .sweep-row:hover .sweep-title {
+      transform: translateX(4px);
+    }
+    .sweep-row:hover .sweep-arrow {
+      transform: translateX(8px);
+    }
+  }
+  .line,
+  .line-in {
+    display: block;
+  }
+  .line {
+    clip-path: inset(-0.08em -0.12em -0.1em);
+  }
+  .count-up {
+    position: relative;
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .count-up > :last-child {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+  /* A 3px rule along the top of a row, drawn so that it can grow. */
+  .rule {
+    position: relative;
+    border-top: 3px solid transparent;
+  }
+  .rule::before {
+    content: '';
+    position: absolute;
+    inset: -3px 0 auto;
+    height: 3px;
+    background: var(--color-ink);
+    transform-origin: left;
+  }
+  .rule-thin {
+    border-top-width: 1px;
+  }
+  .rule-thin::before {
+    inset-block-start: -1px;
+    height: 1px;
+    background: var(--color-line);
+  }
+  .rule-ink::before {
+    background: var(--color-ink);
+  }
+  /* Answers stacked in one place, so swapping them never moves the page. */
+  .stack {
+    display: grid;
+  }
+  .stack > * {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 120ms ease, visibility 120ms;
+  }
+  .stack > [data-on] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 250ms ease 80ms, visibility 0s 80ms;
+  }
+  .chip {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid #7a848c;
+    border-radius: 0.25rem;
+    background: var(--color-paper);
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background-color var(--t-micro) ease, border-color var(--t-micro) ease, transform var(--t-micro) var(--ease);
+  }
+  .chip:active {
+    transform: scale(0.97);
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--color-ink);
+    background: var(--color-sky-field);
+  }
+  @media (hover: hover) {
+    .chip:hover {
+      border-color: var(--color-ink);
+    }
+  }
+  .donate-bar {
+    visibility: hidden;
+    transform: translateY(100%);
+    transition: transform 200ms var(--ease), visibility 200ms;
+  }
+  .donate-bar[data-shown] {
+    visibility: visible;
+    transform: none;
+    transition: transform 300ms var(--ease), visibility 0s;
+  }
+  .disclosure svg {
+    transition: transform 250ms var(--ease);
+  }
+  .disclosure[open]:not([data-closing]) svg {
+    transform: rotate(45deg);
+  }
+  /* One block per hour. */
+  .hours-bar {
+    display: flex;
+    height: 0.625rem;
+  }
+  .hours-bar > span {
+    mask: repeating-linear-gradient(90deg, #000 0 calc(100% / var(--n) - 2px), transparent 0 calc(100% / var(--n)));
+  }
+  .btn[aria-busy='true'] {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn[aria-busy='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto auto 0 0;
+    width: 40%;
+    height: 3px;
+    background: currentColor;
+  }
+  .season-mark,
+  .audience-mark {
+    transition: transform 300ms var(--ease);
+  }
+  .gauge {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid var(--color-ink);
+  }
+  .gauge-fill {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 0.5rem;
+    background: var(--color-ink);
+    transform-origin: bottom;
+  }
+  .gauge-tick {
+    line-height: 0;
+    padding-right: 1rem;
+    text-align: right;
+  }
+  .date-row {
+    position: relative;
+  }
+  .date-row::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 0.45em;
+    width: 13px;
+    height: 13px;
+    border-radius: 9999px;
+    background: var(--color-sky-field);
+    box-shadow: 0 0 0 4px var(--color-paper);
+  }
+  .date-row::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(0.45em + 20px);
+    bottom: calc(6px - 0.45em);
+    width: 3px;
+    background: var(--color-ink);
+    transform-origin: top;
+  }
+  .date-row:last-child::after {
+    display: none;
+  }
+  /* The kit beside the project table: apart, until its row is pointed at. */
+  .kit-loose .kit-part {
+    transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) * 0.6));
+    transition: transform var(--t-reveal) var(--ease);
+    transition-delay: calc(var(--i) * 40ms);
+  }
+  .kit-table:has([data-kit]:is(:hover, :focus-within)) .kit-loose .kit-part {
+    transform: none;
+  }
+  /* A vertical track that fills with ink. */
+  .rail {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 3px;
+    background: var(--color-line);
+  }
+  .rail::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink);
+    transform-origin: top;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
-  .skeleton,
-  .live-dot {
-    animation: breathe 1.8s ease-in-out infinite;
+
+  /* 1. On load */
+  .load-lines .line-in {
+    animation: line-up var(--t-signature) var(--ease) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
   }
-  @keyframes breathe {
-    50% {
+  .load-rise {
+    animation: rise var(--t-reveal) var(--ease) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  @keyframes line-up {
+    from {
+      transform: translateY(116%);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  .flight-arc > :first-child {
+    stroke-dasharray: 1;
+    animation:
+      draw 1.2s var(--ease) 0.35s both,
+      settle var(--t-signature) ease 1.4s forwards;
+  }
+  .flight-mark {
+    offset-rotate: auto;
+    animation: fly 1.2s var(--ease) 0.35s both;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  /* Then the line steps back, so the headline has the last word. */
+  @keyframes settle {
+    to {
       opacity: 0.4;
     }
   }
-  details[open] > .answer {
-    animation: answer 0.25s ease;
+  @keyframes fly {
+    from {
+      offset-distance: 0%;
+    }
+    to {
+      offset-distance: 100%;
+    }
   }
-  @keyframes answer {
+  .scroll-cue {
+    transition: opacity var(--t-reveal) var(--ease), visibility var(--t-reveal);
+    animation: rise var(--t-reveal) var(--ease) 1.4s backwards;
+  }
+
+  /* 2. Once, when seen */
+  [data-reveal='rise'],
+  [data-reveal='row'] > * {
+    transition:
+      opacity var(--t-reveal) var(--ease),
+      transform var(--t-reveal) var(--ease);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  [data-reveal='lines'] .line-in {
+    transition: transform var(--t-signature) var(--ease);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  [data-reveal='wipe'] {
+    transition: clip-path var(--t-signature) var(--ease);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  [data-reveal].rule::before,
+  [data-reveal].date-row::after {
+    transition: transform var(--t-signature) var(--ease);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  html[data-motion] {
+    [data-reveal='rise']:not([data-seen]),
+    [data-reveal='row']:not([data-seen]) > * {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+    [data-reveal='lines']:not([data-seen]) .line-in {
+      transform: translateY(116%);
+    }
+    [data-reveal='wipe']:not([data-seen]) {
+      clip-path: inset(0 100% 0 0);
+    }
+    [data-reveal].date-row:not([data-seen])::after {
+      transform: scaleY(0);
+    }
+    [data-reveal].rule:not([data-seen])::before {
+      transform: scaleX(0);
+    }
+    .count-up:not([data-seen]) > :first-child {
+      opacity: 0;
+    }
+  }
+
+  /* 3. Tied to scroll */
+  @supports (animation-timeline: view()) {
+    .rail-scroll {
+      view-timeline: --rail block;
+    }
+    /* The fill tracks the middle of the window. */
+    .rail-scroll > .rail::before {
+      animation: grow-y linear both;
+      animation-timeline: --rail;
+      animation-range: cover 50vh cover calc(100% - 50vh);
+    }
+    @keyframes grow-y {
+      from {
+        transform: scaleY(0);
+      }
+    }
+    .gauge-fill {
+      animation: grow-y linear both;
+      animation-timeline: view(block);
+      animation-range: cover 25% cover 60%;
+    }
+    /* The step in the middle of the window is in full ink. */
+    .step-title {
+      animation: step linear both;
+      animation-timeline: view(block);
+      animation-range: cover 12% cover 88%;
+    }
+    @keyframes step {
+      0%,
+      100% {
+        opacity: 0.5;
+      }
+      32%,
+      68% {
+        opacity: 1;
+      }
+    }
+    /* Kit parts come together, then their labels appear. */
+    .kit-figure {
+      --from: 22%;
+      view-timeline: --kit block;
+    }
+    @media (width >= 64rem) {
+      .kit-figure {
+        --from: 33%;
+        view-timeline: none;
+      }
+      .kit-story {
+        view-timeline: --kit block;
+      }
+    }
+    .kit-part {
+      animation: assemble linear both;
+      animation-timeline: --kit;
+      animation-range: cover calc(var(--from) + var(--i) * 2.5%) cover calc(var(--from) + 11% + var(--i) * 2.5%);
+    }
+    .kit-label {
+      animation: appear linear both;
+      animation-timeline: --kit;
+      animation-range: cover calc(var(--from) + 11% + var(--i) * 2.5%) cover calc(var(--from) + 15% + var(--i) * 2.5%);
+    }
+    @keyframes assemble {
+      from {
+        transform: translate(var(--dx), var(--dy));
+      }
+    }
+    /* A big word that fills with ink on its way through the window. */
+    .fill-word > :first-child {
+      opacity: 0.5;
+    }
+    .fill-word > :last-child {
+      animation: wipe linear both;
+      animation-timeline: view(block);
+      animation-range: cover calc(26% + var(--i, 0) * 9%) cover calc(44% + var(--i, 0) * 9%);
+    }
+    @keyframes wipe {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0 0 0 0);
+      }
+    }
+  }
+
+  /* Loading and live states */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 1.6s linear infinite;
+  }
+  @keyframes shimmer {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  .live-dot::after {
+    animation: pulse 2s var(--ease) infinite;
+  }
+  @keyframes pulse {
+    from {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    70%,
+    to {
+      opacity: 0;
+      transform: scale(2.4);
+    }
+  }
+  .notice {
+    animation: notice 250ms var(--ease);
+  }
+  .confirm[open] {
+    animation: pop 200ms var(--ease);
+  }
+  .confirm::backdrop {
+    animation: appear 200ms ease;
+  }
+  .menu-pop {
+    transform-origin: top right;
+    animation: pop 140ms var(--ease);
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  @keyframes appear {
     from {
       opacity: 0;
     }
   }
+  /* A bar runs along the bottom of a button while it works. */
+  .btn[aria-busy='true']::after {
+    animation: busy 1s linear infinite;
+  }
+  @keyframes busy {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
+  @keyframes notice {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
 }
+html[data-scrolled] .scroll-cue {
+  opacity: 0;
+  visibility: hidden;
+}
+.live-dot {
+  position: relative;
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+  }
+}
+@media print {
+  [data-reveal],
+  [data-reveal] > *,
+  .line-in,
+  .count-up > * {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
   }
 }

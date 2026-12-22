@@ -127,7 +127,7 @@ export default function PortalNav({ fullName, role, area = 'portal' }: Props) {
           </button>
 
           {open && (
-            <div id="account-menu" className="on-light absolute right-0 top-13 z-50 w-60 overflow-hidden rounded border border-line bg-paper-hi text-ink shadow-[0_8px_24px_-8px_rgb(16_20_24/0.25)]">
+            <div id="account-menu" className="menu-pop on-light absolute right-0 top-13 z-50 w-60 overflow-hidden rounded border border-line bg-paper-hi text-ink shadow-[0_8px_24px_-8px_rgb(16_20_24/0.25)]">
               <div className="border-b border-line px-4 py-3">
                 <p className="font-semibold leading-snug">{fullName}</p>
                 <p className="text-sm capitalize text-ink-soft">{role}</p>
