@@ -12,6 +12,8 @@ import {
   todayInputValue,
   MAX_GRANT_HOURS,
 } from '@/lib/hours'
+import { Empty, GrantedPill, HoursPill, LiveDot, LoadingRows, Notice, PageHead, Panel, table } from '@/components/portal/ui'
+import { useConfirm } from '@/components/portal/useConfirm'
 
 interface HourEntry {
   id: string
@@ -61,6 +63,9 @@ export default function AdminHoursClient() {
   const [now, setNow] = useState(() => new Date())
   const [closingId, setClosingId] = useState<string | null>(null)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+
+  const [listError, setListError] = useState('')
+  const { confirm, dialog } = useConfirm()
 
   // --- Grant Hours form state -------------------------------------------
   const [grantOpen, setGrantOpen] = useState(false)
@@ -120,10 +125,11 @@ export default function AdminHoursClient() {
    * something a college or advisor can rely on.
    */
   async function verifyHour(entry: HourEntry) {
+    setListError('')
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return
     if (entry.member_id === user.id) {
-      alert('You cannot verify your own hours. Ask another admin or officer to verify this entry.')
+      setListError('You cannot verify your own hours. Ask another admin or officer to verify this entry.')
       return
     }
 
@@ -133,7 +139,7 @@ export default function AdminHoursClient() {
       .eq('id', entry.id)
 
     if (error) {
-      alert(error.message)
+      setListError(error.message)
       return
     }
     setHours(prev => prev.map(h => h.id === entry.id
@@ -152,13 +158,22 @@ export default function AdminHoursClient() {
   }
 
   async function deleteHour(id: string) {
-    if (!confirm('Delete this entry?')) return
+    if (!(await confirm({
+      title: 'Delete this entry?',
+      body: 'The hours come off the member\u2019s record. This cannot be undone.',
+      action: 'Delete entry',
+      danger: true,
+    }))) return
     await supabase.from('volunteer_hours').delete().eq('id', id)
     setHours(prev => prev.filter(h => h.id !== id))
   }
 
   async function forceClockOut(session: ActiveSession) {
-    if (!confirm(`Clock out ${session.member_profile?.full_name ?? 'this member'} now? This submits their session for verification using the current time as the end time.`)) return
+    if (!(await confirm({
+      title: `Clock out ${session.member_profile?.full_name ?? 'this member'} now?`,
+      body: 'This submits their session for verification using the current time as the end time.',
+      action: 'Clock out now',
+    }))) return
     setClosingId(session.id)
 
     const clockOutTime = new Date()
@@ -261,39 +276,37 @@ export default function AdminHoursClient() {
   })
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Hours</h1>
-          <p className="text-gray-400 text-sm mt-1">
-            {loading ? 'Loading...' : `${hours.length} total entries`}
-          </p>
-        </div>
-        <button
-          onClick={() => { setGrantOpen(o => !o); setGrantError(''); setGrantSuccess('') }}
-          className="text-sm bg-gray-900 text-white px-4 py-2 rounded-xl font-medium hover:bg-gray-700 transition-colors shrink-0"
-        >
-          {grantOpen ? 'Close' : 'Grant Hours'}
-        </button>
-      </div>
+    <div className="space-y-8 md:space-y-10">
+      {dialog}
+      <PageHead
+        title="Hours"
+        action={
+          <button
+            type="button"
+            onClick={() => { setGrantOpen(o => !o); setGrantError(''); setGrantSuccess('') }}
+            aria-expanded={grantOpen}
+            className={`btn ${grantOpen ? 'btn-line' : 'btn-ink'}`}
+          >
+            {grantOpen ? 'Close' : 'Grant hours'}
+          </button>
+        }
+      >
+        {loading ? 'Loading...' : `${hours.length} total entries`}
+      </PageHead>
 
       {grantOpen && (
-        <div className="bg-white border border-gray-100 rounded-2xl p-6">
-          <h2 className="font-semibold">Grant Hours</h2>
-          <p className="text-xs text-gray-400 mt-1 mb-5">
+        <Panel title="Grant hours">
+          <p className="-mt-2 mb-7 max-w-2xl text-ink-soft">
             For hours earned outside a clock-in session. The entry is recorded as admin-granted,
-            stamped with your name, and counts as verified immediately.
+            stamped with your name, and counts as verified immediately. Hours you grant to yourself
+            stay pending until another admin verifies them.
           </p>
 
-          <form onSubmit={grantHours} className="space-y-4">
-            <div className="grid md:grid-cols-2 gap-4">
+          <form onSubmit={grantHours} className="space-y-5">
+            <div className="grid gap-5 md:grid-cols-2">
               <div>
-                <label className="text-sm text-gray-600 block mb-1.5">Member</label>
-                <select
-                  value={grantMemberId}
-                  onChange={(e) => setGrantMemberId(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-gray-400 transition-colors"
-                >
+                <label htmlFor="grant-member" className="field-label">Member</label>
+                <select id="grant-member" value={grantMemberId} onChange={(e) => setGrantMemberId(e.target.value)} className="field">
                   <option value="">Select a member</option>
                   {members.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -304,8 +317,9 @@ export default function AdminHoursClient() {
               </div>
 
               <div>
-                <label className="text-sm text-gray-600 block mb-1.5">Hours</label>
+                <label htmlFor="grant-hours" className="field-label">Hours</label>
                 <input
+                  id="grant-hours"
                   type="number"
                   step="0.25"
                   min="0.25"
@@ -313,192 +327,190 @@ export default function AdminHoursClient() {
                   value={grantHoursValue}
                   onChange={(e) => setGrantHoursValue(e.target.value)}
                   placeholder="e.g. 3.5"
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-gray-400 transition-colors"
+                  className="field"
                 />
               </div>
 
               <div>
-                <label className="text-sm text-gray-600 block mb-1.5">Date earned</label>
-                <input
-                  type="date"
-                  value={grantDate}
-                  onChange={(e) => setGrantDate(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-gray-400 transition-colors"
-                />
+                <label htmlFor="grant-date" className="field-label">Date earned</label>
+                <input id="grant-date" type="date" value={grantDate} onChange={(e) => setGrantDate(e.target.value)} className="field" />
               </div>
 
               <div>
-                <label className="text-sm text-gray-600 block mb-1.5">
-                  Start time <span className="text-gray-400">(optional)</span>
+                <label htmlFor="grant-time" className="field-label">
+                  Start time <span className="font-normal text-ink-soft">(optional)</span>
                 </label>
-                <input
-                  type="time"
-                  value={grantTime}
-                  onChange={(e) => setGrantTime(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-gray-400 transition-colors"
-                />
+                <input id="grant-time" type="time" value={grantTime} onChange={(e) => setGrantTime(e.target.value)} className="field" />
               </div>
             </div>
 
             <div>
-              <label className="text-sm text-gray-600 block mb-1.5">Reason</label>
+              <label htmlFor="grant-reason" className="field-label">Reason</label>
               <input
+                id="grant-reason"
                 type="text"
                 value={grantReason}
                 onChange={(e) => setGrantReason(e.target.value)}
                 placeholder="e.g. Ran the glider build station at the Frisco library STEM night"
-                className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-gray-400 transition-colors"
+                aria-describedby="grant-reason-hint"
+                className="field"
               />
-              <p className="text-xs text-gray-400 mt-1.5">
+              <p id="grant-reason-hint" className="field-hint">
                 Be specific. This is the line a college sees on an hour verification report.
               </p>
             </div>
 
             <div>
-              <label className="text-sm text-gray-600 block mb-1.5">Notes <span className="text-gray-400">(optional)</span></label>
+              <label htmlFor="grant-notes" className="field-label">Notes <span className="font-normal text-ink-soft">(optional)</span></label>
               <textarea
+                id="grant-notes"
                 value={grantNotes}
                 onChange={(e) => setGrantNotes(e.target.value)}
                 rows={2}
                 placeholder="Any context worth keeping on the record"
-                className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-gray-400 transition-colors resize-none"
+                className="field"
               />
             </div>
 
-            {grantError && (
-              <p className="text-sm text-red-500 bg-red-50 px-4 py-2.5 rounded-xl">{grantError}</p>
-            )}
-            {grantSuccess && (
-              <p className="text-sm text-green-600 bg-green-50 px-4 py-2.5 rounded-xl">{grantSuccess}</p>
-            )}
+            {grantError && <Notice kind="error">{grantError}</Notice>}
+            {grantSuccess && <Notice kind="success">{grantSuccess}</Notice>}
 
-            <button
-              type="submit"
-              disabled={granting}
-              className="bg-gray-900 text-white px-6 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-700 transition-colors disabled:opacity-50"
-            >
-              {granting ? 'Granting...' : 'Grant Hours'}
+            <button type="submit" disabled={granting} className="btn btn-orange max-sm:w-full">
+              {granting ? 'Granting...' : 'Grant hours'}
             </button>
           </form>
-        </div>
+        </Panel>
       )}
 
       {activeSessions.length > 0 && (
-        <div className="bg-white border border-gray-100 rounded-2xl p-6">
-          <h2 className="font-semibold mb-5">Currently Clocked In</h2>
-          <div className="space-y-3">
+        <section className="on-ink rounded-2xl bg-ink p-5 text-paper md:p-8">
+          <h2 className="display-sm">Currently clocked in</h2>
+          <ul className="mt-4">
             {activeSessions.map((session) => (
-              <div key={session.id} className="flex items-center justify-between py-3 border-b border-gray-50 last:border-0">
-                <div className="flex items-center gap-3">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-                  </span>
+              <li key={session.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-paper/20 py-4 last:pb-0">
+                <div className="flex min-w-0 items-start gap-3">
+                  <span className="pt-0.5"><LiveDot /></span>
                   <div>
-                    <p className="text-sm font-medium">{session.member_profile?.full_name ?? 'Unknown'}</p>
-                    <p className="text-xs text-gray-400">
+                    <p className="font-semibold leading-snug">{session.member_profile?.full_name ?? 'Unknown'}</p>
+                    <p className="text-[0.9375rem] text-fog">
                       {session.session_type ? SESSION_LABELS[session.session_type] : session.projects?.title ?? 'Session'}
-                      {' · since '}{formatClockTime(session.clock_in_time)}
-                      {' · '}{formatElapsed(session.clock_in_time, now)} elapsed
+                      , since {formatClockTime(session.clock_in_time)}
                     </p>
                   </div>
                 </div>
-                <button
-                  onClick={() => forceClockOut(session)}
-                  disabled={closingId === session.id}
-                  className="text-xs bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full hover:bg-red-50 hover:text-red-500 transition-colors disabled:opacity-50"
-                >
-                  {closingId === session.id ? 'Clocking out...' : 'Clock Out Now'}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="flex gap-2 flex-wrap">
-        {(['pending', 'verified', 'granted', 'all'] as const).map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`text-sm px-4 py-2 rounded-xl font-medium transition-colors capitalize ${
-              filter === f
-                ? 'bg-gray-900 text-white'
-                : 'bg-white border border-gray-200 text-gray-600 hover:border-gray-400'
-            }`}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-
-      <div className="bg-white border border-gray-100 rounded-2xl p-6">
-        {loading ? (
-          <p className="text-sm text-gray-400 text-center py-8">Loading...</p>
-        ) : filtered.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-8">No entries found.</p>
-        ) : (
-          <div className="space-y-3">
-            {filtered.map((entry) => (
-              <div key={entry.id} className="flex items-center justify-between gap-4 py-3 border-b border-gray-50 last:border-0">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium flex items-center gap-2">
-                    <span className="truncate">{entry.member_profile?.full_name ?? 'Unknown'}</span>
-                    {entry.entry_type === 'admin_grant' && (
-                      <span className="text-[10px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium shrink-0">
-                        Granted
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-xs text-gray-400 truncate">
-                    {entry.date} · {entry.description}
-                    {entry.clock_in_time && entry.clock_out_time
-                      ? ` · ${formatClockTime(entry.clock_in_time)}–${formatClockTime(entry.clock_out_time)}`
-                      : ''}
-                    {entry.notes ? ' · ' + entry.notes : ''}
-                  </p>
-                  {entry.verified && entry.verified_by && (
-                    <p className="text-xs text-green-600 mt-0.5">
-                      Verified by {memberName(entry.verified_by)}
-                    </p>
-                  )}
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-sm font-medium">{formatHours(Number(entry.hours))} hrs</span>
-                  {entry.verified ? (
-                    <button
-                      onClick={() => unverifyHour(entry.id)}
-                      className="text-xs bg-green-50 text-green-600 px-2.5 py-1 rounded-full hover:bg-red-50 hover:text-red-500 transition-colors"
-                    >
-                      Verified
-                    </button>
-                  ) : entry.member_id === currentUserId ? (
-                    <span
-                      title="You cannot verify your own hours. Ask another admin or officer."
-                      className="text-xs bg-gray-100 text-gray-400 px-2.5 py-1 rounded-full cursor-default"
-                    >
-                      Needs another admin
-                    </span>
-                  ) : (
-                    <button
-                      onClick={() => verifyHour(entry)}
-                      className="text-xs bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full hover:bg-green-50 hover:text-green-600 transition-colors"
-                    >
-                      Verify
-                    </button>
-                  )}
+                <div className="flex items-center gap-5 max-sm:w-full max-sm:justify-between">
+                  <span className="font-mono text-xl tracking-[-0.04em]">{formatElapsed(session.clock_in_time, now)}</span>
                   <button
-                    onClick={() => deleteHour(entry.id)}
-                    className="text-xs text-gray-300 hover:text-red-500 transition-colors"
+                    type="button"
+                    onClick={() => forceClockOut(session)}
+                    disabled={closingId === session.id}
+                    className="btn btn-sm btn-line"
                   >
-                    Delete
+                    {closingId === session.id ? 'Clocking out...' : 'Clock out now'}
                   </button>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
+        </section>
+      )}
+
+      <Panel>
+        <div role="group" aria-label="Filter entries" className="mb-6 flex flex-wrap gap-2">
+          {(['pending', 'verified', 'granted', 'all'] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => setFilter(f)}
+              aria-pressed={filter === f}
+              className={`min-h-11 rounded-[0.625rem] border-[1.5px] px-4 font-semibold capitalize transition-colors ${
+                filter === f ? 'border-ink bg-ink text-paper' : 'border-ink/35 hover:border-ink'
+              }`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+        {listError && <div className="mb-5"><Notice kind="error">{listError}</Notice></div>}
+
+        {loading ? (
+          <LoadingRows />
+        ) : filtered.length === 0 ? (
+          <Empty title="No entries found.">
+            {filter === 'pending' ? 'Nothing is waiting to be verified.' : 'Try another filter.'}
+          </Empty>
+        ) : (
+          <table className={table.table}>
+            <thead className={table.head}>
+              <tr>
+                <th className={table.th}>Date</th>
+                <th className={table.th}>Member and work</th>
+                <th className={table.th}>Hours</th>
+                <th className={table.th}>Status</th>
+                <th className={table.th}><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody className={table.body}>
+              {filtered.map((entry) => (
+                <tr key={entry.id} className={table.row}>
+                  <td className={`${table.td} whitespace-nowrap font-mono text-sm text-ink-soft md:pt-[1.125rem]`}>
+                    {entry.date}
+                    {entry.clock_in_time && entry.clock_out_time && (
+                      <span className="block font-sans max-md:ml-2 max-md:inline">
+                        {formatClockTime(entry.clock_in_time)} to {formatClockTime(entry.clock_out_time)}
+                      </span>
+                    )}
+                  </td>
+                  <td className={`${table.td} max-md:order-first max-md:basis-full`}>
+                    <p className="font-semibold leading-snug">{entry.member_profile?.full_name ?? 'Unknown'}</p>
+                    <p className="text-[0.9375rem] text-ink-soft [overflow-wrap:anywhere]">
+                      {entry.description}{entry.notes ? `. ${entry.notes}` : ''}
+                    </p>
+                    {entry.verified && entry.verified_by && (
+                      <p className="text-sm text-ok">Verified by {memberName(entry.verified_by)}</p>
+                    )}
+                  </td>
+                  <td className={`${table.td} whitespace-nowrap font-mono font-semibold max-md:ml-auto`}>
+                    {formatHours(Number(entry.hours))}<span className="font-normal text-ink-soft"> hrs</span>
+                  </td>
+                  <td className={table.td}>
+                    <span className="flex flex-wrap gap-1.5">
+                      <HoursPill verified={entry.verified} />
+                      {entry.entry_type === 'admin_grant' && <GrantedPill />}
+                    </span>
+                  </td>
+                  <td className={`${table.td} max-md:basis-full md:py-2!`}>
+                    <span className="flex items-center gap-2 md:justify-end">
+                      {entry.verified ? (
+                        <button type="button" onClick={() => unverifyHour(entry.id)} className="btn btn-sm btn-line">
+                          Unverify
+                        </button>
+                      ) : entry.member_id === currentUserId ? (
+                        <span className="max-w-40 text-sm leading-snug text-ink-soft">
+                          Yours. Needs another admin or officer.
+                        </span>
+                      ) : (
+                        <button type="button" onClick={() => verifyHour(entry)} className="btn btn-sm btn-ink">
+                          Verify
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => deleteHour(entry.id)}
+                        aria-label={`Delete entry for ${entry.member_profile?.full_name ?? 'Unknown'} on ${entry.date}`}
+                        className="min-h-11 rounded-[0.625rem] px-3 font-medium text-alert hover:bg-alert-bg"
+                      >
+                        Delete
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
-      </div>
+      </Panel>
     </div>
   )
 }

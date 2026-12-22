@@ -1,5 +1,33 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { Empty, PageHead, ProjectPill } from '@/components/portal/ui'
+
+interface ProjectInfo {
+  title: string
+  description: string | null
+  status: string | null
+  nonprofit_partner: string | null
+  start_date: string | null
+}
+
+function ProjectFacts({ project, role }: { project: ProjectInfo | null; role?: string }) {
+  const facts = [
+    { label: 'Your role', value: role },
+    { label: 'Partner', value: project?.nonprofit_partner },
+    { label: 'Started', value: project?.start_date },
+  ].filter((f) => f.value)
+  if (facts.length === 0) return null
+  return (
+    <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+      {facts.map((f) => (
+        <div key={f.label}>
+          <dt className="text-sm text-ink-soft">{f.label}</dt>
+          <dd className="font-semibold">{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 
 export default async function PortalProjectsPage() {
   const supabase = await createClient()
@@ -17,90 +45,55 @@ export default async function PortalProjectsPage() {
     .order('created_at', { ascending: false })
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">My Projects</h1>
-        <p className="text-gray-400 text-sm mt-1">Projects you are part of.</p>
-      </div>
+    <div className="space-y-12 md:space-y-16">
+      <PageHead title="My projects">The teams you are on, and everything the club is building.</PageHead>
 
       {contributions && contributions.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="text-sm font-medium text-gray-500 uppercase tracking-widest">Your Contributions</h2>
-          {contributions.map((c) => {
-            const project = c.projects as any
-            return (
-              <div key={c.id} className="bg-white border border-gray-100 rounded-2xl p-6 hover:border-gray-300 transition-colors">
-                <div className="flex items-start justify-between gap-4 mb-3">
-                  <h3 className="font-semibold text-lg">{project?.title}</h3>
-                  <span className={`text-xs px-2.5 py-1 rounded-full font-medium shrink-0 ${
-                    project?.status === 'active'
-                      ? 'bg-green-50 text-green-600'
-                      : project?.status === 'upcoming'
-                      ? 'bg-blue-50 text-blue-600'
-                      : 'bg-gray-100 text-gray-500'
-                  }`}>
-                    {project?.status}
-                  </span>
-                </div>
-                {project?.description && (
-                  <p className="text-sm text-gray-500 leading-relaxed mb-4">{project.description}</p>
-                )}
-                <div className="flex flex-wrap gap-4 text-xs text-gray-400">
-                  <span>Your role: <span className="text-gray-600 font-medium">{c.role}</span></span>
-                  {project?.nonprofit_partner && (
-                    <span>Partner: <span className="text-gray-600 font-medium">{project.nonprofit_partner}</span></span>
-                  )}
-                  {project?.start_date && (
-                    <span>Started: <span className="text-gray-600 font-medium">{project.start_date}</span></span>
-                  )}
-                </div>
-                {c.description && (
-                  <div className="mt-4 bg-gray-50 rounded-xl p-4">
-                    <p className="text-xs text-gray-400 mb-1">Your contribution</p>
-                    <p className="text-sm text-gray-600">{c.description}</p>
+        <section>
+          <h2 className="display-md">Your contributions</h2>
+          <ul className="mt-6 grid gap-5">
+            {contributions.map((c) => {
+              const project = c.projects as ProjectInfo | null
+              return (
+                <li key={c.id} className="sheet p-6 md:p-8">
+                  <div className="flex items-start justify-between gap-4">
+                    <h3 className="display-sm">{project?.title}</h3>
+                    <ProjectPill status={project?.status} />
                   </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
+                  {project?.description && <p className="mt-3 max-w-2xl text-ink-soft">{project.description}</p>}
+                  <ProjectFacts project={project} role={c.role} />
+                  {c.description && (
+                    <div className="mt-6 rounded-[0.625rem] bg-paper-lo px-5 py-4">
+                      <p className="text-sm text-ink-soft">Your contribution</p>
+                      <p className="font-medium">{c.description}</p>
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
       )}
 
-      <div className="space-y-4">
-        <h2 className="text-sm font-medium text-gray-500 uppercase tracking-widest">All Club Projects</h2>
+      <section>
+        <h2 className="display-md">All club projects</h2>
         {allProjects && allProjects.length > 0 ? (
-          allProjects.map((project) => (
-            <div key={project.id} className="bg-white border border-gray-100 rounded-2xl p-6 hover:border-gray-300 transition-colors">
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <h3 className="font-semibold">{project.title}</h3>
-                <span className={`text-xs px-2.5 py-1 rounded-full font-medium shrink-0 ${
-                  project.status === 'active'
-                    ? 'bg-green-50 text-green-600'
-                    : project.status === 'upcoming'
-                    ? 'bg-blue-50 text-blue-600'
-                    : 'bg-gray-100 text-gray-500'
-                }`}>
-                  {project.status}
-                </span>
-              </div>
-              {project.description && (
-                <p className="text-sm text-gray-500 leading-relaxed mb-3">{project.description}</p>
-              )}
-              <div className="flex flex-wrap gap-4 text-xs text-gray-400">
-                {project.nonprofit_partner && (
-                  <span>Partner: <span className="text-gray-600 font-medium">{project.nonprofit_partner}</span></span>
-                )}
-                {project.start_date && (
-                  <span>Started: <span className="text-gray-600 font-medium">{project.start_date}</span></span>
-                )}
-              </div>
-            </div>
-          ))
+          <ul className="mt-6 border-t-[1.5px] border-ink">
+            {allProjects.map((project) => (
+              <li key={project.id} className="border-b border-line py-7">
+                <div className="flex items-start justify-between gap-4">
+                  <h3 className="display-sm">{project.title}</h3>
+                  <ProjectPill status={project.status} />
+                </div>
+                {project.description && <p className="mt-2 max-w-2xl text-ink-soft">{project.description}</p>}
+                <ProjectFacts project={project} />
+              </li>
+            ))}
+          </ul>
         ) : (
-          <p className="text-sm text-gray-400 text-center py-8">No projects yet.</p>
+          <div className="mt-6"><Empty title="No projects yet." /></div>
         )}
-      </div>
+      </section>
     </div>
   )
 }
-

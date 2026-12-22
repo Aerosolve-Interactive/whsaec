@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { formatHours } from '@/lib/hours'
+import { Avatar, Empty, PageHead, Panel, Readouts } from '@/components/portal/ui'
 
 export default async function AdminPage() {
   const supabase = await createClient()
@@ -22,82 +23,69 @@ export default async function AdminPage() {
   const pendingHours = hours.filter(h => !h.verified)
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Admin Overview</h1>
-        <p className="text-gray-400 text-sm mt-1">Manage members, hours, and projects.</p>
-      </div>
+    <div className="space-y-8 md:space-y-10">
+      <PageHead title="Admin overview">Manage members, hours, and projects.</PageHead>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: 'Total Members', value: members.length },
-          { label: 'Total Hours Logged', value: formatHours(totalHours) },
-          { label: 'Pending Verification', value: pendingHours.length },
-          { label: 'Active Projects', value: projects.filter(p => p.status === 'active').length },
-        ].map((stat) => (
-          <div key={stat.label} className="bg-white border border-gray-100 rounded-2xl p-5">
-            <div className="text-2xl font-semibold tracking-tight mb-1">{stat.value}</div>
-            <div className="text-xs text-gray-400">{stat.label}</div>
-          </div>
-        ))}
-      </div>
+      <Readouts
+        items={[
+          { label: 'Total members', value: members.length },
+          { label: 'Total hours logged', value: formatHours(totalHours) },
+          { label: 'Entries to verify', value: pendingHours.length },
+          { label: 'Active projects', value: projects.filter(p => p.status === 'active').length },
+        ]}
+      />
 
-      <div className="bg-white border border-gray-100 rounded-2xl p-6">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="font-semibold">Pending Hours</h2>
-          <Link href="/admin/hours" className="text-sm text-gray-400 hover:text-gray-600 transition-colors">View all</Link>
-        </div>
-        {pendingHours.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-8">No pending hours.</p>
-        ) : (
-          <div className="space-y-3">
-            {pendingHours.slice(0, 8).map((entry) => (
-              <div key={entry.id} className="flex items-center justify-between py-3 border-b border-gray-50 last:border-0">
-                <div>
-                  <p className="text-sm font-medium">{(entry as any).profiles?.full_name}</p>
-                  <p className="text-xs text-gray-400">{entry.date} · {entry.description}</p>
+      <div className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <Panel
+          title="Waiting for verification"
+          action={<Link href="/admin/hours" className="tlink inline-flex min-h-11 items-center">Review hours</Link>}
+        >
+          {pendingHours.length === 0 ? (
+            <Empty title="No pending hours.">Everything logged so far has been verified.</Empty>
+          ) : (
+            <ul>
+              {pendingHours.slice(0, 8).map((entry) => (
+                <li key={entry.id} className="flex items-start justify-between gap-4 border-b border-line py-4 first:pt-0 last:border-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="font-semibold leading-snug">{(entry.profiles as { full_name: string } | null)?.full_name}</p>
+                    <p className="text-[0.9375rem] text-ink-soft [overflow-wrap:anywhere]">{entry.description}</p>
+                    <p className="mt-0.5 font-mono text-sm text-ink-soft">{entry.date}</p>
+                  </div>
+                  <span className="whitespace-nowrap font-mono font-semibold">
+                    {entry.hours}<span className="font-normal text-ink-soft"> hrs</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel
+          title="Members"
+          action={<Link href="/admin/members" className="tlink inline-flex min-h-11 items-center">All members</Link>}
+        >
+          <ul>
+            {members.slice(0, 8).map((member) => (
+              <li key={member.id} className="flex items-center justify-between gap-3 border-b border-line py-3 first:pt-0 last:border-0 last:pb-0">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar name={member.full_name} />
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold leading-snug">{member.full_name}</p>
+                    <p className="truncate text-sm text-ink-soft">{member.email}</p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium">{entry.hours} hrs</span>
-                  <span className="text-xs bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">Pending</span>
-                </div>
-              </div>
+                <span className={`pill capitalize ${
+                  member.role === 'admin' || member.role === 'officer'
+                    ? 'bg-ink text-paper'
+                    : 'bg-paper-lo text-ink-soft'
+                }`}>
+                  {member.role}
+                </span>
+              </li>
             ))}
-          </div>
-        )}
-      </div>
-
-      <div className="bg-white border border-gray-100 rounded-2xl p-6">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="font-semibold">Members</h2>
-          <Link href="/admin/members" className="text-sm text-gray-400 hover:text-gray-600 transition-colors">View all</Link>
-        </div>
-        <div className="space-y-3">
-          {members.slice(0, 8).map((member) => (
-            <div key={member.id} className="flex items-center justify-between py-3 border-b border-gray-50 last:border-0">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-gray-900 text-white flex items-center justify-center text-xs font-medium">
-                  {member.full_name?.charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{member.full_name}</p>
-                  <p className="text-xs text-gray-400">{member.email}</p>
-                </div>
-              </div>
-              <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                member.role === 'admin' || member.role === 'officer'
-                  ? 'bg-gray-900 text-white'
-                  : 'bg-gray-100 text-gray-500'
-              }`}>
-                {member.role}
-              </span>
-            </div>
-          ))}
-        </div>
+          </ul>
+        </Panel>
       </div>
     </div>
   )
 }
-
-
-

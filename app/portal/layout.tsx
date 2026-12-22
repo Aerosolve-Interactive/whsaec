@@ -1,7 +1,12 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
-import PortalNav from "./PortalNav"
+import PortalNav from './PortalNav'
+
+export const metadata: Metadata = {
+  title: 'Member Portal',
+  robots: { index: false, follow: false },
+}
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -16,16 +21,14 @@ export default async function PortalLayout({ children }: { children: React.React
     .single()
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-dvh">
       <PortalNav
         fullName={profile?.full_name ?? 'Member'}
         role={profile?.role ?? 'member'}
       />
-      <div className="max-w-5xl mx-auto px-6 py-10">
+      <main id="main" className="wrap max-w-[76rem]! py-10 md:py-16">
         {children}
-      </div>
+      </main>
     </div>
   )
 }
-
-
