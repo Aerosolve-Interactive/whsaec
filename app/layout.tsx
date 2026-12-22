@@ -1,16 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Archivo, Instrument_Sans } from "next/font/google";
 import { OG_IMAGE } from "@/lib/meta";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const sans = Inter({ subsets: ["latin"], variable: "--ff-sans" });
-const display = Space_Grotesk({ subsets: ["latin"], variable: "--ff-display" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--ff-mono" });
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--ff-sans" });
+const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--ff-display" });
 
-const SITE_TITLE = `${SITE_NAME} | We build it. Then we give it away.`;
+const SITE_TITLE = `${SITE_NAME} | Built by students. Flown by kids.`;
 const SITE_DESCRIPTION =
-  "A student-led youth nonprofit in Frisco, TX. Members learn aerospace engineering by building real projects and giving them to kids and community groups.";
+  "We are students in Frisco, Texas. We build glider kits and give them to kids, who put them together and fly them.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -61,7 +60,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a1628",
+  themeColor: "#f3efe7",
   width: "device-width",
   initialScale: 1,
 };
@@ -74,7 +73,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${display.variable} ${mono.variable}`}
+      className={`${sans.variable} ${display.variable}`}
       data-scroll-behavior="smooth"
     >
       <body className="antialiased">{children}</body>
