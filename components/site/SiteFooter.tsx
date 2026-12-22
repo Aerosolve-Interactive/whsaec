@@ -3,56 +3,46 @@ import { DONATE_URL } from '@/lib/donate'
 import { PUBLIC_NAV } from '@/lib/site'
 import { Wordmark } from './Brand'
 
-const linkClass =
-  'inline-flex min-h-11 items-center text-fog underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:text-paper hover:decoration-sky'
+const link = 'inline-flex min-h-11 items-center hover:underline hover:underline-offset-4'
 
 export default function SiteFooter() {
   return (
-    <footer className="on-ink border-t border-paper/15 bg-ink text-paper">
-      <div className="wrap grid gap-12 py-14 md:grid-cols-[1.6fr_1fr_1fr] md:py-20">
+    <footer className="border-t border-line">
+      <div className="wrap flex flex-col gap-8 py-12 md:flex-row md:items-start md:justify-between md:py-16">
         <div>
-          <Wordmark full />
-          <p className="mt-5 max-w-sm text-fog">
-            A student-led youth nonprofit. Founded at Wakeland High School in Frisco, Texas.
+          <Link href="/" className="inline-flex min-h-11 items-center">
+            <Wordmark />
+          </Link>
+          <p className="mt-2 text-ink-soft">
+            Student-led youth nonprofit
+            <br />
+            Wakeland High School, Frisco, Texas
           </p>
         </div>
-
         <nav aria-label="Footer">
-          <h2 className="font-semibold">Explore</h2>
-          <ul className="mt-2">
-            {PUBLIC_NAV.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className={linkClass}>
-                  {link.label}
-                </Link>
+          <ul className="grid grid-cols-2 gap-x-14 sm:grid-cols-3">
+            {PUBLIC_NAV.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={link}>{l.label}</Link>
               </li>
             ))}
-          </ul>
-        </nav>
-
-        <div>
-          <h2 className="font-semibold">Take part</h2>
-          <ul className="mt-2">
             <li>
-              <Link href="/donate" className={linkClass}>Where donations go</Link>
+              <Link href="/donate" className={link}>What gifts buy</Link>
             </li>
             <li>
-              <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className={link}>
                 Donate via Zeffy<span className="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
             <li>
-              <Link href="/contact" className={linkClass}>Join or partner</Link>
-            </li>
-            <li>
-              <Link href="/login" className={linkClass}>Member Login</Link>
+              <Link href="/login" className={link}>Member Login</Link>
             </li>
           </ul>
-        </div>
+        </nav>
       </div>
-      <div className="wrap pb-10 text-sm text-fog-mute">
+      <p className="wrap pb-10 text-sm text-ink-soft">
         © {new Date().getFullYear()} AeroServe Youth Program. All rights reserved.
-      </div>
+      </p>
     </footer>
   )
 }

@@ -15,12 +15,9 @@ export const CONTACT_FORM_URL =
 export const ACTIVE_MEMBERS = { value: 40, suffix: '+' }
 export const NONPROFITS_PARTNERED = 0
 
-export const MISSION =
-  'To develop the next generation of community leaders by combining engineering thinking with meaningful service to those who need it most.'
-
 export const PUBLIC_NAV = [
   { href: '/projects', label: 'Projects' },
   { href: '/curriculum', label: 'Curriculum' },
-  { href: '/#mission', label: 'Mission' },
+  { href: '/#mission', label: 'How it works' },
   { href: '/contact', label: 'Contact' },
 ] as const

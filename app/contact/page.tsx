@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import SiteNav from '@/components/site/SiteNav'
 import SiteFooter from '@/components/site/SiteFooter'
+import Photo from '@/components/site/Photo'
 import { pageMeta } from '@/lib/meta'
 import { CONTACT_FORM_URL } from '@/lib/site'
 import ContactGuide from './ContactGuide'
@@ -18,48 +19,37 @@ export default function ContactPage() {
   return (
     <>
       <SiteNav />
-      <main id="main" className="overflow-x-clip">
-        <section className="wrap pb-20 pt-28 md:pb-28 md:pt-40">
-          <h1 className="display-xl">Tell us what you need.</h1>
+      <main id="main" className="wrap pb-20 pt-10 md:pb-28 md:pt-16">
+        <h1 className="shout-xl">Write to us.</h1>
 
-          <div className="mt-12 grid gap-12 md:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <ContactGuide />
-              <dl className="mt-10 grid gap-6 border-t border-line pt-8 sm:grid-cols-2">
-                <div>
-                  <dt className="font-semibold">When we reply</dt>
-                  <dd className="text-ink-soft">Within a few days. We check regularly.</dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">Where we are</dt>
-                  <dd className="text-ink-soft">Wakeland High School, Frisco, TX</dd>
-                </div>
-              </dl>
-            </div>
-
-            <section id="form" aria-labelledby="form-title" className="scroll-mt-24">
-              <div className="overflow-hidden rounded-[1.25rem] border-[1.5px] border-ink bg-white">
-                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b-[1.5px] border-ink bg-paper-hi px-5 py-4 md:px-7">
-                  <h2 id="form-title" className="display-sm">Send a message</h2>
-                  <a href={CONTACT_FORM_URL} target="_blank" rel="noopener noreferrer" className="tlink inline-flex min-h-11 items-center text-[0.9375rem]">
-                    Open in a new tab
-                  </a>
-                </div>
-                <iframe
-                  src={`${CONTACT_FORM_URL}?embedded=true`}
-                  title="AeroServe contact form (Google Forms)"
-                  className="block h-[1180px] w-full bg-white"
-                >
-                  Loading...
-                </iframe>
-              </div>
-              <p className="mt-4 text-sm text-ink-soft">
-                The form is hosted by Google Forms and titled WHSAEC Contact, our club&rsquo;s other
-                name. You are in the right place.
-              </p>
-            </section>
+        <div className="mt-10 grid gap-12 md:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-20">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <ContactGuide />
+            <p className="mt-8 border-t border-line pt-6 text-ink-soft">
+              We reply within a few days. We are based at Wakeland High School in Frisco, Texas.
+            </p>
+            <Photo name="group" className="mt-10 hidden aspect-[3/2] lg:block" sizes="42vw" />
           </div>
-        </section>
+
+          <section id="form" aria-labelledby="form-title" className="scroll-mt-24">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-line pb-3">
+              <h2 id="form-title" className="title-lg">Send a message</h2>
+              <a href={CONTACT_FORM_URL} target="_blank" rel="noopener noreferrer" className="tlink inline-flex min-h-11 items-center">
+                Open the form in a new tab
+              </a>
+            </div>
+            <iframe
+              src={`${CONTACT_FORM_URL}?embedded=true`}
+              title="AeroServe contact form (Google Forms)"
+              className="mt-5 block h-[1180px] w-full rounded border border-line bg-white"
+            >
+              Loading...
+            </iframe>
+            <p className="caption">
+              This is a Google Form titled WHSAEC Contact, our club&rsquo;s other name. You are in the right place.
+            </p>
+          </section>
+        </div>
       </main>
       <SiteFooter />
     </>

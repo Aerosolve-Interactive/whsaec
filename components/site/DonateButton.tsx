@@ -1,4 +1,3 @@
-import { ArrowUpRight } from 'lucide-react'
 import { DONATE_URL } from '@/lib/donate'
 
 type Props = {
@@ -12,9 +11,8 @@ type Props = {
  */
 export default function DonateButton({ label = 'Donate via Zeffy', className = '' }: Props) {
   return (
-    <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className={`btn btn-orange ${className}`}>
+    <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className={`btn btn-sky ${className}`}>
       {label}
-      <ArrowUpRight className="arrow-out" size={18} strokeWidth={2.25} aria-hidden="true" />
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   )

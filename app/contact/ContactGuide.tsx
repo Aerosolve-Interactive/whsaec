@@ -1,7 +1,6 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { ArrowDown } from 'lucide-react'
 import DonateButton from '@/components/site/DonateButton'
 
 const paths = [
@@ -14,7 +13,7 @@ const paths = [
   },
   {
     id: 'partner',
-    label: 'Partner',
+    label: 'School or nonprofit',
     title: 'Request kits or a build day',
     next: 'We will reply to talk through who you serve and what we can bring.',
     tip: 'Tell us your organization, the age group, and roughly how many kids.',
@@ -28,7 +27,7 @@ const paths = [
   },
   {
     id: 'other',
-    label: 'Other',
+    label: 'Someone else',
     title: 'Ask us anything',
     next: 'Your message goes to the students who run the program.',
     tip: 'If you are not with an organization, write “None” in that field. It is required.',
@@ -56,12 +55,12 @@ export default function ContactGuide() {
   return (
     <div>
       <fieldset>
-        <legend className="font-semibold">I am a</legend>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <legend className="title-lg">Who are you?</legend>
+        <div className="mt-4 border-b border-line">
           {paths.map((p) => (
             <label
               key={p.id}
-              className="flex min-h-12 cursor-pointer items-center justify-center rounded-[0.625rem] border-[1.5px] border-ink/40 px-3 font-semibold transition-colors hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-sky"
+              className="flex min-h-14 cursor-pointer items-center gap-4 border-t border-line text-lg has-checked:font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-sky"
             >
               <input
                 type="radio"
@@ -69,7 +68,7 @@ export default function ContactGuide() {
                 value={p.id}
                 checked={active.id === p.id}
                 onChange={() => choose(p.id)}
-                className="sr-only"
+                className="h-5 w-5 accent-sky"
               />
               {p.label}
             </label>
@@ -77,16 +76,13 @@ export default function ContactGuide() {
         </div>
       </fieldset>
 
-      <div aria-live="polite" className="mt-8 lg:min-h-[17rem]">
-        <h2 className="display-md">{active.title}</h2>
-        <p className="mt-4 max-w-md text-ink-soft">{active.next}</p>
-        <p className="mt-3 max-w-md text-ink-soft">{active.tip}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div aria-live="polite" className="mt-8 lg:min-h-[12rem]">
+        <h2 className="title-lg">{active.title}</h2>
+        <p className="mt-3 max-w-md text-lg leading-normal">{active.next}</p>
+        <p className="mt-3 max-w-md text-lg leading-normal">{active.tip}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
           {active.id === 'donor' && <DonateButton />}
-          <a href="#form" className="tlink inline-flex min-h-11 items-center gap-2 lg:hidden">
-            Go to the form
-            <ArrowDown size={18} aria-hidden="true" />
-          </a>
+          <a href="#form" className="tlink inline-flex min-h-11 items-center lg:hidden">Go to the form</a>
         </div>
       </div>
     </div>

@@ -48,3 +48,11 @@ export async function getPublicProjects(): Promise<PublicProject[]> {
 }
 
 export const isGlider = (p: PublicProject) => /glider/i.test(p.title)
+
+const STATUS: Record<string, string> = {
+  active: 'In progress',
+  upcoming: 'Coming up',
+  completed: 'Finished',
+}
+
+export const projectStatus = (status: string) => STATUS[status] ?? status

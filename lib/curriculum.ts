@@ -9,7 +9,7 @@ export const stages = [
       {
         name: 'Getting started',
         description:
-          'First meetings, first members, first builds. No formal lessons yet, just everyone working toward the first glider donation.',
+          'First meetings, first members, first builds, all aimed at the first glider donation.',
         topics: [
           'Club structure and roles',
           'First glider build',
@@ -27,7 +27,7 @@ export const stages = [
       {
         name: 'Experiment and plan',
         description:
-          'Optional sessions for core members. Time to try new build ideas, plan the fall, and look for nonprofit partners.',
+          'Optional sessions for trying new builds and planning the fall.',
         topics: [
           'Rubber band powered planes',
           'Model rocket intro',
@@ -46,7 +46,7 @@ export const stages = [
       {
         name: 'Unit 1: Engineering foundations',
         description:
-          'Technical knowledge from the ground up. Everything we build gets better when we understand why it works.',
+          'Why things fly, and how to plan something before building it.',
         topics: [
           'How lift and drag work',
           'Basic aerodynamics',
@@ -59,7 +59,7 @@ export const stages = [
       {
         name: 'Unit 2: Community and leadership',
         description:
-          'Engineering is only half the mission. This unit covers how to turn a build into a service project that helps people.',
+          'How to turn a build into something another group can use.',
         topics: [
           'How nonprofits work',
           'Planning a service project',
@@ -77,7 +77,7 @@ export const stages = [
     units: [
       {
         name: 'Unit 3: Advanced builds',
-        description: 'Members push past basic gliders and take on harder engineering problems.',
+        description: 'Harder gliders, first rockets, and how structures hold a load.',
         topics: [
           'Advanced glider designs',
           'Intro to model rocketry',
@@ -89,7 +89,7 @@ export const stages = [
       {
         name: 'Unit 4: Club roles and growth',
         description:
-          'Members take on more responsibility. Strong contributors move into officer and leadership positions as the year wraps up.',
+          'Experienced members run sessions and move into officer roles.',
         topics: [
           'Officer roles and responsibilities',
           'Running a build session',
@@ -101,17 +101,3 @@ export const stages = [
     ],
   },
 ]
-
-/**
- * The part of the plan that covers today, so the homepage follows the school
- * year by itself. Where two units share a month, the later one wins.
- */
-export function currentUnit(now = new Date()) {
-  const month = Number(
-    new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Chicago' }).format(now),
-  )
-  const [, summer, fall, spring] = stages
-  if (month >= 8) return { stage: fall, unit: fall.units[month >= 10 ? 1 : 0] }
-  if (month >= 6) return { stage: summer, unit: summer.units[0] }
-  return { stage: spring, unit: spring.units[month >= 3 ? 1 : 0] }
-}
