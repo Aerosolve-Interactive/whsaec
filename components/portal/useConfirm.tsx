@@ -6,6 +6,8 @@ interface Ask {
   title: string
   body?: string
   action: string
+  /** Label for the way out. Defaults to Cancel. */
+  dismiss?: string
   danger?: boolean
 }
 
@@ -53,7 +55,7 @@ export function useConfirm() {
       {ask.body && <p className="mt-3 text-ink-soft">{ask.body}</p>}
       <div className="mt-7 flex flex-wrap justify-end gap-3">
         <button type="button" autoFocus onClick={() => settle(false)} className="btn btn-sm btn-line">
-          Cancel
+          {ask.dismiss ?? 'Cancel'}
         </button>
         <button type="button" onClick={() => settle(true)} className={`btn btn-sm ${ask.danger ? 'btn-danger' : 'btn-ink'}`}>
           {ask.action}

@@ -10,6 +10,8 @@ import {
   formatClockTime,
   formatHours,
   buildGrantTimestamps,
+  isOverlongSession,
+  toDateTimeInputValue,
   todayInputValue,
   MAX_GRANT_HOURS,
 } from '@/lib/hours'
@@ -66,6 +68,7 @@ export default function AdminHoursClient() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
 
   const [listError, setListError] = useState('')
+  const [sessionError, setSessionError] = useState('')
   const { confirm, dialog } = useConfirm()
 
   // --- Grant Hours form state -------------------------------------------
@@ -175,6 +178,7 @@ export default function AdminHoursClient() {
       body: 'This submits their session for verification using the current time as the end time.',
       action: 'Clock out now',
     }))) return
+    setSessionError('')
     setClosingId(session.id)
 
     const clockOutTime = new Date()
@@ -197,6 +201,27 @@ export default function AdminHoursClient() {
       await supabase.from('active_clock_sessions').delete().eq('id', session.id)
       setActiveSessions(prev => prev.filter(s => s.id !== session.id))
       await refreshHours()
+    } else {
+      setSessionError(error.message)
+    }
+    setClosingId(null)
+  }
+
+  /** Ends a session without logging any hours for it. */
+  async function discardSession(session: ActiveSession) {
+    if (!(await confirm({
+      title: `Discard the session for ${session.member_profile?.full_name ?? 'this member'}?`,
+      body: 'No hours will be logged for it. This cannot be undone.',
+      action: 'Discard session',
+      danger: true,
+    }))) return
+    setSessionError('')
+    setClosingId(session.id)
+    const { error } = await supabase.from('active_clock_sessions').delete().eq('id', session.id)
+    if (error) {
+      setSessionError(error.message)
+    } else {
+      setActiveSessions(prev => prev.filter(s => s.id !== session.id))
     }
     setClosingId(null)
   }
@@ -392,6 +417,7 @@ export default function AdminHoursClient() {
 
       {activeSessions.length > 0 && (
         <Panel title="Currently clocked in">
+          {sessionError && <div className="mb-5"><Notice kind="error">{sessionError}</Notice></div>}
           <ul>
             {activeSessions.map((session) => (
               <li key={session.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line py-4 first:pt-0 last:border-0 last:pb-0">
@@ -402,19 +428,40 @@ export default function AdminHoursClient() {
                     <p className="text-[0.9375rem] text-ink-soft">
                       {session.session_type ? SESSION_LABELS[session.session_type] : session.projects?.title ?? 'Session'}
                       , since {formatClockTime(session.clock_in_time)}
+                      {isOverlongSession(session.clock_in_time, now) &&
+                        ` on ${formatDate(toDateTimeInputValue(new Date(session.clock_in_time)))}`}
                     </p>
+                    {isOverlongSession(session.clock_in_time, now) && (
+                      <p className="mt-1 max-w-lg text-[0.9375rem]">
+                        Probably forgot to clock out. They can enter their finish time on My Hours, or you
+                        can discard this and use Grant hours.
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-5 max-sm:w-full max-sm:justify-between">
                   <span className="tabular-nums text-xl tracking-[-0.04em]">{formatElapsed(session.clock_in_time, now)}</span>
-                  <button
-                    type="button"
-                    onClick={() => forceClockOut(session)}
-                    disabled={closingId === session.id}
-                    className="btn btn-sm btn-line"
-                  >
-                    {closingId === session.id ? 'Clocking out...' : 'Clock out now'}
-                  </button>
+                  <span className="flex items-center gap-1">
+                    {!isOverlongSession(session.clock_in_time, now) && (
+                      <button
+                        type="button"
+                        onClick={() => forceClockOut(session)}
+                        disabled={closingId === session.id}
+                        className="btn btn-sm btn-line"
+                      >
+                        {closingId === session.id ? 'Clocking out...' : 'Clock out now'}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => discardSession(session)}
+                      disabled={closingId === session.id}
+                      aria-label={`Discard the session for ${session.member_profile?.full_name ?? 'Unknown'}`}
+                      className="min-h-11 rounded px-3 font-medium text-alert hover:bg-alert-bg"
+                    >
+                      Discard
+                    </button>
+                  </span>
                 </div>
               </li>
             ))}

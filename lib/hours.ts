@@ -85,3 +85,16 @@ export function todayInputValue(): string {
   const offset = now.getTimezoneOffset() * 60000
   return new Date(now.getTime() - offset).toISOString().slice(0, 10)
 }
+
+/** Longest single session that can be logged. Anything longer is a forgotten clock-out. */
+export const MAX_SESSION_HOURS = 24
+
+/** True once a running session is too long to be logged using the current time. */
+export function isOverlongSession(clockInIso: string, now: Date = new Date()): boolean {
+  return now.getTime() - new Date(clockInIso).getTime() > MAX_SESSION_HOURS * 60 * 60 * 1000
+}
+
+/** A Date as the local "YYYY-MM-DDTHH:MM" that a datetime-local input expects. */
+export function toDateTimeInputValue(date: Date): string {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}

@@ -11,8 +11,12 @@ import {
   formatElapsed,
   formatClockTime,
   formatHours,
+  isOverlongSession,
+  toDateTimeInputValue,
+  MAX_SESSION_HOURS,
 } from '@/lib/hours'
 import { Empty, GrantedPill, HoursPill, LiveDot, LoadingRows, Notice, PageHead, Panel, table } from '@/components/portal/ui'
+import { useConfirm } from '@/components/portal/useConfirm'
 
 interface HourEntry {
   id: string
@@ -52,6 +56,9 @@ export default function HoursPage() {
   const [clockInType, setClockInType] = useState('')
   const [description, setDescription] = useState('')
   const [notes, setNotes] = useState('')
+  const [forgot, setForgot] = useState(false)
+  const [finishedAt, setFinishedAt] = useState('')
+  const { confirm, dialog } = useConfirm()
   const [now, setNow] = useState(() => new Date())
 
   useEffect(() => {
@@ -130,12 +137,24 @@ export default function HoursPage() {
       setFormError('Add a quick description of what you did before clocking out.')
       return
     }
+
+    // Normally the session ends now. A member who forgot to clock out gives
+    // the time they really finished instead.
+    const clockOutTime = needsFinishTime ? new Date(finishedAt) : new Date()
+    if (needsFinishTime) {
+      const start = new Date(activeSession.clock_in_time)
+      if (Number.isNaN(clockOutTime.getTime())) return setFormError('Enter the date and time you finished.')
+      if (clockOutTime <= start) return setFormError('The finish time has to be after you clocked in.')
+      if (clockOutTime > new Date()) return setFormError('The finish time cannot be in the future.')
+      if (isOverlongSession(activeSession.clock_in_time, clockOutTime)) {
+        return setFormError(`One session cannot be longer than ${MAX_SESSION_HOURS} hours. Check the finish time.`)
+      }
+    }
     setSubmitting(true)
 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return
 
-    const clockOutTime = new Date()
     const hoursComputed = computeSessionHours(activeSession.clock_in_time, clockOutTime)
     const sessionLabel = activeSession.session_type ? SESSION_LABELS[activeSession.session_type] : null
 
@@ -145,7 +164,8 @@ export default function HoursPage() {
       date: activeSession.clock_in_time.slice(0, 10),
       hours: hoursComputed,
       description: sessionLabel ? `${sessionLabel} - ${description}` : description,
-      notes,
+      // Tells whoever verifies this that the finish time was typed in, not clocked.
+      notes: needsFinishTime ? [notes.trim(), 'Finish time entered by member.'].filter(Boolean).join(' ') : notes,
       clock_in_time: activeSession.clock_in_time,
       clock_out_time: clockOutTime.toISOString(),
     })
@@ -162,6 +182,8 @@ export default function HoursPage() {
     setClockInType('')
     setDescription('')
     setNotes('')
+    setForgot(false)
+    setFinishedAt('')
     setSuccess(true)
 
     const { data: refreshed } = await supabase
@@ -172,6 +194,34 @@ export default function HoursPage() {
     setHours(refreshed ?? [])
     setSubmitting(false)
   }
+
+  async function cancelSession() {
+    if (!activeSession) return
+    if (!(await confirm({
+      title: 'Cancel this session?',
+      body: 'No hours will be logged for it. This cannot be undone.',
+      action: 'Cancel session',
+      dismiss: 'Keep session',
+      danger: true,
+    }))) return
+    setFormError('')
+    setSubmitting(true)
+    const { error } = await supabase.from('active_clock_sessions').delete().eq('id', activeSession.id)
+    if (error) {
+      setFormError(error.message)
+    } else {
+      setActiveSession(null)
+      setClockInType('')
+      setDescription('')
+      setNotes('')
+      setForgot(false)
+      setFinishedAt('')
+    }
+    setSubmitting(false)
+  }
+
+  const overlong = activeSession ? isOverlongSession(activeSession.clock_in_time, now) : false
+  const needsFinishTime = overlong || forgot
 
   const totalHours = hours.reduce((sum, h) => sum + Number(h.hours), 0)
   const verifiedHours = hours.filter(h => h.verified).reduce((sum, h) => sum + Number(h.hours), 0)
@@ -184,11 +234,12 @@ export default function HoursPage() {
 
   return (
     <div className="space-y-6">
+      {dialog}
       <PageHead title="My hours">
         Clock in when you start and clock out when you finish. An officer or admin verifies each entry.
       </PageHead>
 
-      <div className="grid gap-6 lg:grid-cols-[1.8fr_1fr]">
+      <div className={`grid gap-6 lg:grid-cols-[1.8fr_1fr] ${activeSession ? 'items-start' : ''}`}>
         {loading ? (
           <Panel><LoadingRows rows={3} /></Panel>
         ) : !activeSession ? (
@@ -239,6 +290,7 @@ export default function HoursPage() {
               </p>
               <p className="mt-4 font-medium">
                 {activeSessionLabel}, since {formatClockTime(activeSession.clock_in_time)}
+                {overlong && ` on ${formatDate(toDateTimeInputValue(new Date(activeSession.clock_in_time)))}`}
               </p>
             </div>
             <form onSubmit={handleClockOut} className="space-y-5">
@@ -267,11 +319,48 @@ export default function HoursPage() {
                 />
               </div>
 
+              {overlong ? (
+                <p className="font-medium">
+                  It looks like you forgot to clock out. Enter when you finished, or cancel the session.
+                </p>
+              ) : (
+                <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 font-medium">
+                  <input
+                    type="checkbox"
+                    checked={forgot}
+                    onChange={(e) => setForgot(e.target.checked)}
+                    className="h-5 w-5 accent-ink"
+                  />
+                  I finished earlier and forgot to clock out
+                </label>
+              )}
+
+              {needsFinishTime && (
+                <div>
+                  <label htmlFor="finished-at" className="field-label">When did you finish?</label>
+                  <input
+                    id="finished-at"
+                    type="datetime-local"
+                    value={finishedAt}
+                    onChange={(e) => setFinishedAt(e.target.value)}
+                    min={toDateTimeInputValue(new Date(activeSession.clock_in_time))}
+                    max={toDateTimeInputValue(now)}
+                    required
+                    className="field"
+                  />
+                </div>
+              )}
+
               {formError && <Notice kind="error">{formError}</Notice>}
 
-              <button type="submit" disabled={submitting} className="btn btn-ink max-sm:w-full">
-                {submitting ? 'Clocking out...' : 'Clock out'}
-              </button>
+              <div className="flex flex-wrap gap-3">
+                <button type="submit" disabled={submitting} className="btn btn-ink max-sm:w-full">
+                  {submitting ? 'Clocking out...' : 'Clock out'}
+                </button>
+                <button type="button" onClick={cancelSession} disabled={submitting} className="btn btn-line max-sm:w-full">
+                  Cancel session
+                </button>
+              </div>
             </form>
           </section>
         )}
