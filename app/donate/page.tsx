@@ -19,7 +19,7 @@ export const metadata: Metadata = pageMeta({
 const uses = [
   {
     title: 'Build materials',
-    body: 'Balsa, foam board, glue, weights, and tools. The raw materials our members turn into gliders that fly.',
+    body: 'Balsa, foam board, glue, weights, and tools. The raw materials our members turn into working projects.',
   },
   {
     title: 'Kits for kids',
@@ -59,9 +59,9 @@ export default function DonatePage() {
         <section className="grid-paper bg-balsa-lo">
           <div className="wrap grid gap-10 pb-14 pt-28 md:pb-20 md:pt-36 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-6">
             <div>
-              <h1 className="display-xl lg:text-[5.25rem]">Buy the balsa. A kid flies it.</h1>
+              <h1 className="display-xl lg:text-[5.25rem]">Fund the next build.</h1>
               <p className="lede mt-6 max-w-lg text-ink-soft">
-                Your gift buys the materials AeroServe members turn into glider and STEM kits, given
+                Your gift buys the materials AeroServe members build with, and the STEM kits they give
                 to kids in our community.
               </p>
               <DonateButton className="mt-8 w-full sm:w-auto" />
@@ -72,6 +72,7 @@ export default function DonatePage() {
             <figure>
               <KitDrawing className="w-full" />
               <figcaption>
+                <p className="mb-3 font-semibold">Inside our current project, the glider kit</p>
                 <ol className="grid grid-cols-2 gap-x-6 gap-y-1.5 sm:grid-cols-3">
                   {KIT_PARTS.map((part, i) => (
                     <li key={part} className="text-[0.9375rem]">

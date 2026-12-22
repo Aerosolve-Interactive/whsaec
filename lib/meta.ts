@@ -34,6 +34,6 @@ export const OG_IMAGE = [
     url: '/og.png',
     width: 1200,
     height: 630,
-    alt: 'AeroServe Youth Program. We build gliders. Kids make them fly.',
+    alt: 'AeroServe Youth Program. We build it. Then we give it away.',
   },
 ]

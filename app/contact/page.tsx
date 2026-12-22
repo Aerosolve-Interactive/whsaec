@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMeta({
   title: 'Contact',
   path: '/contact',
   description:
-    'Join AeroServe, request glider kits for your school or nonprofit, or ask a question. Student-run in Frisco, TX. We reply within a few days.',
+    'Join AeroServe, request kits for your school or nonprofit, or ask a question. Student-run in Frisco, TX. We reply within a few days.',
 })
 
 export default function ContactPage() {

@@ -8,9 +8,9 @@ const sans = Inter({ subsets: ["latin"], variable: "--ff-sans" });
 const display = Space_Grotesk({ subsets: ["latin"], variable: "--ff-display" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--ff-mono" });
 
-const SITE_TITLE = `${SITE_NAME} | We build gliders. Kids make them fly.`;
+const SITE_TITLE = `${SITE_NAME} | We build it. Then we give it away.`;
 const SITE_DESCRIPTION =
-  "A student-led youth nonprofit in Frisco, TX. Members learn aerospace engineering, build glider kits, and donate them to kids who finish and fly their own.";
+  "A student-led youth nonprofit in Frisco, TX. Members learn aerospace engineering by building real projects and giving them to kids and community groups.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

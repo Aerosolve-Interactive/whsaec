@@ -6,49 +6,78 @@ import SiteFooter from '@/components/site/SiteFooter'
 import Reveal from '@/components/site/Reveal'
 import DonateButton from '@/components/site/DonateButton'
 import { ImpactStrip, ImpactStripSkeleton } from '@/components/site/ImpactStrip'
-import HeroDrawing from '@/components/drawings/HeroDrawing'
-import Glider from '@/components/drawings/Glider'
+import { HappeningNow, HappeningNowSkeleton } from '@/components/site/HappeningNow'
+import Workbench, { type Build } from '@/components/site/Workbench'
+import {
+  GliderSheet,
+  KitBoxSheet,
+  PropPlaneSheet,
+  RocketSheet,
+  TrussSheet,
+} from '@/components/drawings/BuildDrawings'
 import FlightProfile from '@/components/drawings/FlightProfile'
-import KitDrawing from '@/components/drawings/KitDrawing'
-import { AssembleStep, CustomizeStep, FinStep, FlyStep } from '@/components/drawings/StepDrawings'
+import Rocket from '@/components/drawings/Rocket'
+import SkyScene from '@/components/drawings/SkyScene'
 import { MISSION } from '@/lib/site'
 
 const steps = [
   {
     title: 'Learn',
-    body: 'Members work through real aerospace fundamentals: lift, drag, stability, and structures. The first question is always why something flies.',
+    body: 'Start with the why: lift, drag, stability, and structures. Members study the idea before they cut a part.',
   },
   {
     title: 'Build',
-    body: 'Then it becomes something you can hold. Members prototype, throw it, measure, move the balance point, and redesign until it flies.',
+    body: 'Then make it real. Members prototype, test, measure, and redesign until the thing works.',
   },
   {
-    title: 'Donate',
-    body: 'Finished glider kits go to preteens and teens who rarely get hands-on engineering. They do the last part of the build themselves.',
+    title: 'Give',
+    body: 'Finished work leaves the building. It goes to kids and community groups who can use it, and the next project starts.',
   },
 ]
 
-const kidSteps = [
-  { title: 'Assemble', body: 'Slot the wing and tail onto the fuselage.', Drawing: AssembleStep },
-  { title: 'Center the fin', body: 'Line it up straight, or the glider turns.', Drawing: FinStep },
-  { title: 'Customize', body: 'Color it, name it, make it theirs.', Drawing: CustomizeStep },
-  { title: 'Test-fly', body: 'Launch, watch, adjust, launch again.', Drawing: FlyStep },
-]
-
-const topics = [
-  { name: 'Lift and drag', body: 'What holds a wing up, and what slows it down.', where: 'Unit 1' },
-  { name: 'Stability and center of gravity', body: 'Find the balance point, then move it on purpose.', where: 'Unit 1' },
-  { name: 'CAD and technical drawings', body: 'Read a drawing well enough to build from it.', where: 'Unit 1' },
-  { name: 'Materials and structures', body: 'Balsa, foam board, and where each one breaks.', where: 'Unit 3' },
-  { name: 'Flight testing', body: 'Throw, measure, change one thing, throw again.', where: 'Every build' },
-  { name: 'Leadership and service', body: 'Plan a service project and run a build session.', where: 'Units 2, 4' },
+const builds: Build[] = [
+  {
+    name: 'Model rockets',
+    line: 'Simulate the flight on a computer before building the real one.',
+    learn: ['OpenRocket simulations', 'Stability', 'Technical drawings'],
+    where: 'summer sessions, Unit 1, and Unit 3',
+    drawing: <RocketSheet />,
+  },
+  {
+    name: 'Rubber band planes',
+    line: 'Add a propeller and a wound-up rubber band, and it pulls itself along.',
+    learn: ['Basic aerodynamics', 'Balsa and foam board', 'Trying new ideas'],
+    where: 'summer sessions',
+    drawing: <PropPlaneSheet />,
+  },
+  {
+    name: 'Gliders',
+    line: 'Find the balance point, throw it, fix it, throw it again.',
+    learn: ['Lift and drag', 'Center of gravity', 'Flight testing'],
+    where: 'first builds and Unit 3',
+    drawing: <GliderSheet />,
+  },
+  {
+    name: 'Structures',
+    line: 'Keep it light, and make sure it still holds the load.',
+    learn: ['Structural engineering', 'Materials', 'CAD'],
+    where: 'Unit 3',
+    drawing: <TrussSheet />,
+  },
+  {
+    name: 'Service projects',
+    line: 'Find out what a group needs, then plan the build around it.',
+    learn: ['How nonprofits work', 'Outreach', 'Running a build session'],
+    where: 'Units 2 and 4',
+    drawing: <KitBoxSheet />,
+  },
 ]
 
 const materials = [
-  { name: 'Balsa and foam board', use: 'The airframe: wing, tail, and fuselage' },
-  { name: 'Glue', use: 'Every joint in the build' },
-  { name: 'Weights', use: 'Nose balance, so it glides instead of stalling' },
+  { name: 'Balsa and foam board', use: 'The raw stock for most of what members build' },
+  { name: 'Glue and weights', use: 'Holding parts together and balancing them' },
   { name: 'Tools', use: 'Shared by members at build sessions' },
+  { name: 'Take-home kits', use: 'Finished work for kids to build and keep' },
 ]
 
 export default function Home() {
@@ -60,28 +89,26 @@ export default function Home() {
         <section className="on-ink relative bg-ink text-paper">
           <div className="grid-ink absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]" aria-hidden="true" />
           <div className="wrap relative pb-12 pt-28 lg:pb-14">
-            <p className="mono text-balsa">Student-led youth nonprofit / Frisco, TX</p>
-            <h1 className="display-xl mt-5">
-              We build gliders.
-              <br />
-              Kids make them fly.
-            </h1>
-
-            <div className="mt-8 grid lg:mt-6 lg:grid-cols-[minmax(0,29.5rem)_1fr] lg:gap-6">
-              <div className="lg:pt-6">
-                <p className="lede text-fog">
-                  AeroServe members learn aerospace engineering, build real glider kits, and donate
-                  them to young people who finish and fly their own.
-                </p>
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <DonateButton />
-                  <Link href="/contact" className="btn btn-line">
-                    Join or partner with us
-                  </Link>
-                </div>
+            <SkyScene className="pointer-events-none absolute inset-x-0 bottom-32 top-20 hidden h-[calc(100%-13rem)] w-full lg:block" />
+            <div className="relative lg:min-h-[31rem]">
+              <p className="mono text-balsa">Student-led youth nonprofit / Frisco, TX</p>
+              <h1 className="display-xl mt-5 max-sm:text-[9vw] lg:text-[clamp(4rem,5.9vw,5.4rem)]">
+                We build it.
+                <br />
+                Then we give it away.
+              </h1>
+              <p className="lede mt-8 max-w-[28rem] text-fog">
+                AeroServe is where students learn aerospace engineering by building real projects
+                for kids and community groups.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <DonateButton />
+                <Link href="/contact" className="btn btn-line">
+                  Join or partner with us
+                </Link>
               </div>
-              <HeroDrawing className="pointer-events-none mt-10 w-full md:max-lg:mx-auto md:max-lg:w-[88%] lg:-mt-4 lg:ml-auto lg:max-w-[45rem]" />
             </div>
+            <SkyScene crop className="pointer-events-none mt-8 w-full md:mx-auto md:w-[85%] lg:hidden" />
 
             <div className="mt-10 lg:mt-1">
               <Suspense fallback={<ImpactStripSkeleton />}>
@@ -91,15 +118,21 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ── Happening now ────────────────────────────────────── */}
+        <section className="section" aria-labelledby="now">
+          <div className="wrap">
+            <h2 id="now" className="display-lg">Happening now</h2>
+            <Suspense fallback={<HappeningNowSkeleton />}>
+              <HappeningNow />
+            </Suspense>
+          </div>
+        </section>
+
         {/* ── How it works ─────────────────────────────────────── */}
-        <section className="section">
+        <section className="pb-[clamp(4.5rem,9vw,8.5rem)]">
           <div className="wrap">
             <h2 className="display-lg max-w-4xl">
-              {['Learn it.', 'Build it.', 'Give it away.'].map((line) => (
-                <span key={line} className="inline-block whitespace-pre">
-                  {line}{' '}
-                </span>
-              ))}
+              How every project works
             </h2>
 
             <Reveal className="mt-14 hidden md:block">
@@ -121,66 +154,13 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Featured project ─────────────────────────────────── */}
-        <section className="pb-[clamp(4.5rem,9vw,8.5rem)]">
-          <div className="wrap">
-            <article className="overflow-hidden rounded-[1.25rem] border border-line bg-paper-hi">
-              <div className="grid lg:grid-cols-[1.25fr_1fr]">
-                <div className="grid-paper relative bg-balsa-lo p-4 md:p-8">
-                  <KitDrawing className="mx-auto w-full max-w-2xl" numbers={false} />
-                  <p className="mono mt-4 text-ink-soft">
-                    Fig. 01 / AS-2 glider kit
-                  </p>
-                </div>
-                <div className="flex flex-col justify-center p-7 md:p-12">
-                  <p className="pill self-start bg-ink text-paper">Ongoing</p>
-                  <h2 className="display-lg mt-5">Glider Build &amp; Donate</h2>
-                  <p className="mt-5 text-ink-soft">
-                    Our first project, and still the main one. Members design the glider, cut and
-                    test the parts, and pack kits for preteens, teens, and community partners. We
-                    leave the best part undone on purpose.
-                  </p>
-                  <Link href="/projects" className="tlink mt-7 inline-flex min-h-11 items-center gap-2 self-start">
-                    See the full project
-                    <ArrowRight size={18} aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="border-t border-line p-7 md:p-12">
-                <h3 className="display-sm">What each kid does with a kit</h3>
-                <ol className="mt-8 grid grid-cols-2 gap-x-5 gap-y-9 lg:grid-cols-4 lg:gap-x-8">
-                  {kidSteps.map(({ title, body, Drawing }) => (
-                    <li key={title}>
-                      <Drawing />
-                      <p className="mt-4 font-semibold">{title}</p>
-                      <p className="text-[0.9375rem] leading-normal text-ink-soft">{body}</p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        {/* ── Curriculum index ─────────────────────────────────── */}
+        {/* ── What members build ───────────────────────────────── */}
         <section className="on-ink section bg-ink text-paper">
           <div className="wrap">
-            <h2 className="display-lg max-w-3xl">What members can explain by the end.</h2>
-            <ul className="mt-12 md:mt-16">
-              {topics.map((topic) => (
-                <li
-                  key={topic.name}
-                  className="group grid gap-x-8 gap-y-1 border-t border-paper/20 py-5 md:grid-cols-[1.25fr_1.2fr_7rem] md:items-baseline md:py-6"
-                >
-                  <h3 className="display-md transition-transform duration-300 group-hover:md:translate-x-2">
-                    {topic.name}
-                  </h3>
-                  <p className="text-fog">{topic.body}</p>
-                  <p className="mono text-balsa md:text-right">{topic.where}</p>
-                </li>
-              ))}
-            </ul>
+            <h2 className="display-lg max-w-3xl">What members learn to build</h2>
+            <div className="mt-12 md:mt-16">
+              <Workbench builds={builds} />
+            </div>
             <Link href="/curriculum" className="btn btn-line mt-10">
               Read the full curriculum
               <ArrowRight className="arrow" size={18} aria-hidden="true" />
@@ -194,7 +174,7 @@ export default function Home() {
             <div className="lg:sticky lg:top-32 lg:self-start">
               <h2 className="display-lg">Your gift turns into parts.</h2>
               <p className="lede mt-6 max-w-md text-ink-soft">
-                Donations buy the materials in every glider and kit we give to kids in our
+                Donations buy the materials members build with and the kits we give to kids in our
                 community. Any amount helps.
               </p>
               <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
@@ -205,7 +185,7 @@ export default function Home() {
               </div>
             </div>
             <div>
-              <h3 className="border-b-2 border-ink pb-3 font-semibold">Parts list</h3>
+              <h3 className="border-b-2 border-ink pb-3 font-semibold">What it buys</h3>
               <dl>
                 {materials.map((m) => (
                   <div key={m.name} className="grid gap-1 border-b border-ink/20 py-5 sm:grid-cols-[1fr_1.2fr] sm:items-baseline sm:gap-6 md:py-7">
@@ -248,13 +228,13 @@ export default function Home() {
                 <div className="relative flex h-full flex-col justify-between gap-16">
                   <div>
                     <h3 className="mono text-balsa">Schools, nonprofits, community groups</h3>
-                    <p className="display-lg mt-5 max-w-lg">Put glider kits in front of your kids.</p>
+                    <p className="display-lg mt-5 max-w-lg">Bring real engineering to your kids.</p>
                     <p className="lede mt-5 max-w-md text-fog">
-                      Tell us who you serve and we will work out kits or a build day together.
+                      Tell us who you serve and we will work out kits, a build day, or a new project together.
                     </p>
                   </div>
                   <Link href="/contact#partner" className="btn btn-line self-start">
-                    Request glider kits
+                    Plan something with us
                     <ArrowRight className="arrow" size={18} aria-hidden="true" />
                   </Link>
                 </div>
@@ -264,7 +244,7 @@ export default function Home() {
                 <div>
                   <h3 className="display-md">Students</h3>
                   <p className="mt-3 text-ink-soft">
-                    Build things that fly and earn volunteer hours that a second person verifies.
+                    Learn engineering by doing it, and earn volunteer hours that a second person verifies.
                   </p>
                 </div>
                 <Link href="/contact#student" className="btn btn-ink self-start">
@@ -276,7 +256,7 @@ export default function Home() {
               <div className="flex flex-col justify-between gap-8 rounded-[1.25rem] border border-balsa bg-balsa-lo p-7 md:p-9">
                 <div>
                   <h3 className="display-md">Donors</h3>
-                  <p className="mt-3 text-ink-soft">Cover the balsa, glue, and weights for the next batch.</p>
+                  <p className="mt-3 text-ink-soft">Cover the materials for the next project.</p>
                 </div>
                 <DonateButton className="self-start" />
               </div>
@@ -286,9 +266,9 @@ export default function Home() {
 
         {/* ── Closing ──────────────────────────────────────────── */}
         <section className="on-ink relative overflow-hidden bg-ink text-paper">
-          <svg viewBox="0 0 900 420" className="absolute -right-10 bottom-0 hidden h-[88%] lg:block" aria-hidden="true">
-            <path d="M0 410C200 400 330 330 470 250" fill="none" stroke="#3fa9d9" strokeOpacity="0.7" strokeWidth="2.5" strokeDasharray="1 10" strokeLinecap="round" />
-            <Glider view={{ azimuth: 22, elevation: 30, pitch: 14, bank: -10, scale: 0.72, origin: [640, 175] }} />
+          <svg viewBox="0 0 900 420" className="absolute -right-10 bottom-0 hidden h-full lg:block" aria-hidden="true">
+            <path d="M330 420C400 380 470 330 540 262" fill="none" stroke="#3fa9d9" strokeOpacity="0.7" strokeWidth="2.5" strokeDasharray="1 10" strokeLinecap="round" />
+            <Rocket transform="translate(646 160) rotate(48)" />
           </svg>
           <div className="wrap relative py-[clamp(5rem,11vw,10rem)]">
             <h2 className="display-xl">Ready to launch.</h2>

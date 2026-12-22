@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function SignupPage() {
   return (
-    <AuthShell line="Your first glider is waiting.">
+    <AuthShell line="Your first build is waiting.">
       <SignupForm />
     </AuthShell>
   )

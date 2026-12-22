@@ -1,13 +1,15 @@
-import Glider, { BALSA } from './Glider'
+import Glider, { BALSA, LINE_ON_PAPER } from './Glider'
+import PropPlane from './PropPlane'
+import Rocket from './Rocket'
 
 const PATH = 'M14 262C120 250 210 40 410 44C560 48 610 150 806 176C960 196 1080 226 1190 262'
 
-/** Launch, climb and glide, seen from the side. The three nodes sit on thirds. */
+/** Learn, build and give as one flight, seen from the side. The three nodes sit on thirds. */
 export default function FlightProfile({ className = '' }: { className?: string }) {
   const nodes: [number, number, number, string][] = [
-    [14, 262, 0, 'Launch'],
-    [410, 44, 1, 'Climb'],
-    [806, 176, 2, 'Glide'],
+    [14, 262, 0, 'Learn'],
+    [410, 44, 1, 'Build'],
+    [806, 176, 2, 'Give'],
   ]
   return (
     <svg viewBox="0 0 1200 300" className={className} aria-hidden="true" overflow="visible">
@@ -33,8 +35,8 @@ export default function FlightProfile({ className = '' }: { className?: string }
         <path d={PATH} fill="none" stroke="#3fa9d9" strokeWidth="3" strokeDasharray="1 9" strokeLinecap="round" />
       </g>
 
-      <Glider view={{ azimuth: 14, elevation: 20, pitch: 42, scale: 0.26, origin: [182, 146] }} skin={{ ...BALSA, grain: undefined, width: 1.1 }} />
-      <Glider view={{ azimuth: 14, elevation: 20, pitch: -17, scale: 0.26, origin: [622, 116] }} skin={{ ...BALSA, grain: undefined, width: 1.1 }} />
+      <Rocket transform="translate(196 132) rotate(48) scale(.3)" width={3.4} />
+      <PropPlane view={{ azimuth: 14, elevation: 20, pitch: -17, scale: 0.28, origin: [622, 114] }} skin={{ ...LINE_ON_PAPER, grain: undefined, width: 1.1 }} />
       <Glider view={{ azimuth: 14, elevation: 20, pitch: -11, scale: 0.26, origin: [1010, 204] }} skin={{ ...BALSA, grain: undefined, width: 1.1 }} />
 
       {nodes.map(([x, y, , label]) => (

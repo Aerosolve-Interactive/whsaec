@@ -4,10 +4,11 @@ import { ArrowRight } from 'lucide-react'
 import SiteNav from '@/components/site/SiteNav'
 import SiteFooter from '@/components/site/SiteFooter'
 import DonateButton from '@/components/site/DonateButton'
+import { AssembleStep, CustomizeStep, FinStep, FlyStep } from '@/components/drawings/StepDrawings'
+import NextBuildSketch from '@/components/drawings/NextBuildSketch'
 import OrthoSheet from '@/components/drawings/OrthoSheet'
 import { pageMeta } from '@/lib/meta'
-
-export const revalidate = 86400
+import { getPublicProjects, isGlider, type PublicProject } from '@/lib/projects'
 
 export const metadata: Metadata = pageMeta({
   title: 'Projects',
@@ -17,9 +18,15 @@ export const metadata: Metadata = pageMeta({
 })
 
 const titleBlock = [
-  { label: 'Status', value: 'Ongoing' },
   { label: 'Built by', value: 'AeroServe student members' },
   { label: 'Made for', value: 'Preteens, teens, and community partners' },
+]
+
+const kidSteps = [
+  { title: 'Assemble', body: 'Slot the wing and tail onto the fuselage.', Drawing: AssembleStep },
+  { title: 'Center the fin', body: 'Line it up straight, or the glider turns.', Drawing: FinStep },
+  { title: 'Customize', body: 'Color it, name it, make it theirs.', Drawing: CustomizeStep },
+  { title: 'Test-fly', body: 'Launch, watch, adjust, launch again.', Drawing: FlyStep },
 ]
 
 const chapters = [
@@ -45,7 +52,35 @@ const chapters = [
   },
 ]
 
-export default function ProjectsPage() {
+const STATUS: Record<string, string> = {
+  active: 'In progress',
+  upcoming: 'Coming up',
+  completed: 'Finished',
+}
+
+/** Every project from /admin/projects except the glider, which has its own feature above. */
+function OtherProjects({ projects }: { projects: PublicProject[] }) {
+  if (!projects.length) return null
+  return (
+    <section className="wrap pb-16 md:pb-24">
+      <h2 className="display-lg">More projects</h2>
+      <ul className="mt-8 grid gap-4 md:grid-cols-2">
+        {projects.map((p) => (
+          <li key={p.id} className="sheet p-7 md:p-9">
+            <p className="font-medium text-ink-soft">{STATUS[p.status] ?? p.status}</p>
+            <h3 className="display-md mt-2">{p.title}</h3>
+            {p.description && <p className="mt-3 text-ink-soft">{p.description}</p>}
+            {p.partner && <p className="mt-3 font-medium">With {p.partner}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export default async function ProjectsPage() {
+  const projects = await getPublicProjects()
+  const gliderStatus = projects.find(isGlider)?.status ?? 'active'
   return (
     <>
       <SiteNav />
@@ -75,7 +110,7 @@ export default function ProjectsPage() {
                   </p>
                 </div>
                 <dl>
-                  {titleBlock.map((row) => (
+                  {[{ label: 'Status', value: STATUS[gliderStatus] ?? 'In progress' }, ...titleBlock].map((row) => (
                     <div key={row.label} className="grid grid-cols-[6.5rem_1fr] border-t-[1.5px] border-ink md:grid-cols-[8rem_1fr]">
                       <dt className="mono border-r-[1.5px] border-ink px-4 py-4 text-ink-soft md:px-6">{row.label}</dt>
                       <dd className="px-4 py-3.5 font-semibold leading-snug md:px-6">{row.value}</dd>
@@ -101,17 +136,24 @@ export default function ProjectsPage() {
                 )}
               </section>
             ))}
+            <ol className="grid grid-cols-2 gap-x-5 gap-y-9 border-t border-line pt-12 lg:col-span-3 lg:grid-cols-4 lg:gap-x-8">
+              {kidSteps.map(({ title, body, Drawing }) => (
+                <li key={title}>
+                  <Drawing />
+                  <p className="mt-4 font-semibold">{title}</p>
+                  <p className="text-[0.9375rem] leading-normal text-ink-soft">{body}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </article>
+
+        <OtherProjects projects={projects.filter((p) => !isGlider(p))} />
 
         {/* ── Next build ───────────────────────────────────────── */}
         <section className="wrap pb-[clamp(4.5rem,9vw,8.5rem)]">
           <div className="grid items-center gap-8 rounded-[1.25rem] border-2 border-dashed border-ink/35 p-7 md:grid-cols-[1fr_1.1fr] md:p-12">
-            <svg viewBox="0 0 420 200" className="w-full max-w-md text-ink/60" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="6 6" strokeLinejoin="round" aria-hidden="true">
-              <path d="M30 104H372C388 104 396 98 398 92 392 84 380 82 364 82H200L40 90Z" />
-              <path d="M44 90 34 44H64L92 87" />
-              <path d="M10 160H410M210 20V188" strokeDasharray="14 5 3 5" strokeWidth="1" />
-            </svg>
+            <NextBuildSketch className="w-full max-w-md text-ink/60" />
             <div>
               <h2 className="display-md">The next build is in development.</h2>
               <p className="mt-4 max-w-lg text-ink-soft">
@@ -127,7 +169,7 @@ export default function ProjectsPage() {
 
         <section className="on-ink bg-ink text-paper">
           <div className="wrap flex flex-col gap-8 py-20 md:flex-row md:items-center md:justify-between md:py-28">
-            <h2 className="display-lg max-w-2xl">Help build the next batch of kits.</h2>
+            <h2 className="display-lg max-w-2xl">Help pay for the next build.</h2>
             <DonateButton className="self-start md:self-auto" />
           </div>
         </section>
